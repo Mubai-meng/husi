@@ -29,6 +29,8 @@ import com.fr.husi.resources.Res
 import com.fr.husi.resources.advanced_features
 import com.fr.husi.resources.advanced_features_summary
 import com.fr.husi.resources.apps
+import com.fr.husi.resources.auto_detect_ip
+import com.fr.husi.resources.auto_detect_ip_summary
 import com.fr.husi.resources.cast_connected
 import com.fr.husi.resources.cert_chrome
 import com.fr.husi.resources.certificate_authority
@@ -75,8 +77,8 @@ internal fun MiscSettingsGroup(
         },
         summary = { Text(contentOrUnset(connectionTestUrlValue)) },
         valueToText = { it },
-    ) { value, onValueChange, onOk ->
-        LinkOrContentTextField(value, onValueChange, onOk)
+    ) { state, onOk ->
+        LinkOrContentTextField(state, onOk)
     }
 
     val ipTestServers by DataStore.ipTestServers.collectAsStateWithLifecycle()
@@ -88,15 +90,29 @@ internal fun MiscSettingsGroup(
         valueToText = { it },
         icon = { MaskedIcon(Res.drawable.cast_connected, color = IconMaskColors.IconCyan) },
         summary = { Text(stringResource(Res.string.ip_test_servers_summary)) },
-    ) { value, onValueChange, onOk ->
+    ) { state, onOk ->
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 text = stringResource(Res.string.ip_test_servers_description),
                 style = MaterialTheme.typography.bodySmall,
             )
-            MultilineTextField(value, onValueChange, onOk)
+            MultilineTextField(state, onOk)
         }
     }
+    val autoDetectIP by DataStore.autoDetectIP.collectAsStateWithLifecycle()
+    SwitchPreference(
+        value = autoDetectIP,
+        onValueChange = { DataStore.autoDetectIP.setBlocking(it) },
+        title = { Text(stringResource(Res.string.auto_detect_ip)) },
+        summary = { Text(stringResource(Res.string.auto_detect_ip_summary)) },
+        icon = {
+            MaskedIcon(
+                resource = Res.drawable.cast_connected,
+                color = IconMaskColors.IconCoral,
+                shape = IconMaskShapes.risk(),
+            )
+        },
+    )
 
     val connectionTestConcurrentValue by DataStore.connectionTestConcurrent.collectAsStateWithLifecycle()
     var concurrentPreview by remember { mutableFloatStateOf(connectionTestConcurrentValue.toFloat()) }
@@ -221,7 +237,7 @@ internal fun MiscSettingsGroup(
             )
         },
         valueToText = { it },
-    ) { value, onValueChange, onOk ->
-        MultilineTextField(value, onValueChange, onOk)
+    ) { state, onOk ->
+        MultilineTextField(state, onOk)
     }
 }

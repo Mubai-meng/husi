@@ -65,6 +65,7 @@ import com.fr.husi.resources.cancel
 import com.fr.husi.resources.error
 import com.fr.husi.resources.error_title
 import com.fr.husi.resources.latency
+import com.fr.husi.resources.loading
 import com.fr.husi.resources.more
 import com.fr.husi.resources.more_vert
 import com.fr.husi.resources.nat_address_and_port_dependent
@@ -78,7 +79,6 @@ import com.fr.husi.resources.nat_stun_server_hint
 import com.fr.husi.resources.nat_type_detection
 import com.fr.husi.resources.nat_type_not_supported
 import com.fr.husi.resources.start
-import com.fr.husi.resources.stun_attest_loading
 import com.fr.husi.resources.stun_test
 import com.fr.husi.resources.unknown
 import com.fr.husi.ui.PreviewContainer
@@ -271,7 +271,7 @@ private fun StunReportContent(
                 )
                 if (isDoing) {
                     Text(
-                        text = stringResource(Res.string.stun_attest_loading),
+                        text = stringResource(Res.string.loading),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )

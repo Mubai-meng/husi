@@ -101,11 +101,11 @@ import com.fr.husi.resources.process
 import com.fr.husi.resources.proxy
 import com.fr.husi.resources.removed
 import com.fr.husi.resources.replay
+import com.fr.husi.resources.reset
 import com.fr.husi.resources.route_add
 import com.fr.husi.resources.route_block
 import com.fr.husi.resources.route_bridge
 import com.fr.husi.resources.route_manage_assets
-import com.fr.husi.resources.route_reset
 import com.fr.husi.resources.route_warn
 import com.fr.husi.resources.undo
 import io.github.oikvpqya.compose.fastscroller.material3.defaultMaterialScrollbarStyle
@@ -208,7 +208,7 @@ fun RouteScreen(
                                 containerColor = MenuDefaults.groupStandardContainerColor,
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.route_reset)) },
+                                    text = { Text(stringResource(Res.string.reset)) },
                                     onClick = {
                                         showMoreAction = false
                                         showResetAlert = true

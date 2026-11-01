@@ -33,6 +33,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import com.fr.husi.TrafficSortMode
+import com.fr.husi.compose.BackHandler
 import com.fr.husi.compose.CapsuleActionsScope
 import com.fr.husi.compose.CapsuleHeader
 import com.fr.husi.compose.CapsuleSearchInputField
@@ -59,9 +61,9 @@ import com.fr.husi.compose.SagerFabClearance
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.TextButton
 import com.fr.husi.compose.material3.Checkbox
-import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.PrimaryTabRow
+import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Tab
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.paddingHorizontal
@@ -102,6 +104,8 @@ import com.fr.husi.resources.pause
 import com.fr.husi.resources.play_arrow
 import com.fr.husi.resources.proxy_set
 import com.fr.husi.resources.public_icon
+import com.fr.husi.resources.replay
+import com.fr.husi.resources.reset
 import com.fr.husi.resources.reset_connections
 import com.fr.husi.resources.search
 import com.fr.husi.resources.search_outbounds
@@ -160,6 +164,9 @@ fun DashboardScreen(
     var isOverflowMenuExpanded by remember { mutableStateOf(false) }
     var showResetAlert by remember { mutableStateOf(false) }
     var isEditingDashboard by remember { mutableStateOf(false) }
+    BackHandler(enabled = isEditingDashboard) {
+        isEditingDashboard = false
+    }
     val focusManager = LocalFocusManager.current
     val isConnectionsPage = pagerState.currentPage == PAGE_CONNECTIONS
     val isProxySetPage = pagerState.currentPage == PAGE_PROXY_SET
@@ -265,8 +272,13 @@ fun DashboardScreen(
         }
     }
 
+    DisposableEffect(dashboardViewModel) {
+        onDispose { dashboardViewModel.setDashboardActive(false) }
+    }
+
     LaunchedEffect(remoteSession?.server?.id, targetConnected) {
         dashboardViewModel.initialize(targetConnected)
+        dashboardViewModel.setDashboardActive(true)
     }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val hazeState = rememberHazeState()
@@ -458,6 +470,15 @@ fun DashboardScreen(
                             navigationIcon = null,
                             title = { Text(stringResource(Res.string.menu_dashboard)) },
                             actions = {
+                                if (isEditingDashboard) {
+                                    CapsuleActionButton {
+                                        SimpleIconButton(
+                                            imageVector = vectorResource(Res.drawable.replay),
+                                            contentDescription = stringResource(Res.string.reset),
+                                            onClick = { dashboardViewModel.resetDashboardWidgets() },
+                                        )
+                                    }
+                                }
                                 DashboardPageOverflowMenu(
                                     expanded = isOverflowMenuExpanded,
                                     onExpandedChange = { isOverflowMenuExpanded = it },
