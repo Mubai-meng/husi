@@ -1,15 +1,16 @@
 package com.fr.husi.speedtest
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.Entity
-import androidx.room.Insert
-import androidx.room.PrimaryKey
-import androidx.room.Query
-import androidx.room.RoomDatabase
-import androidx.room.RoomDatabaseConstructor
-import androidx.room.migration.Migration
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.Entity
+import androidx.room3.Insert
+import androidx.room3.PrimaryKey
+import androidx.room3.Query
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -56,7 +57,7 @@ data class SpeedTestEntity(
     var failureKind: String? = null,
 ) {
 
-    @androidx.room.Dao
+    @androidx.room3.Dao
     interface Dao {
 
         @Insert
@@ -134,16 +135,12 @@ abstract class SpeedTestDatabase : RoomDatabase() {
          * `SQLiteConnection` 版本（androidx.room 2.7+）。
          */
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
-            override fun migrate(connection: SQLiteConnection) {
+            override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("ALTER TABLE speed_tests ADD COLUMN serverName TEXT")
                 connection.execSQL("ALTER TABLE speed_tests ADD COLUMN totalDownloadBytes INTEGER NOT NULL DEFAULT 0")
                 connection.execSQL("ALTER TABLE speed_tests ADD COLUMN downloadElapsedMs INTEGER NOT NULL DEFAULT 0")
                 connection.execSQL("ALTER TABLE speed_tests ADD COLUMN failureKind TEXT")
             }
-        }
-
-        private fun SQLiteConnection.execSQL(sql: String) {
-            prepare(sql).use { it.step() }
         }
     }
 }

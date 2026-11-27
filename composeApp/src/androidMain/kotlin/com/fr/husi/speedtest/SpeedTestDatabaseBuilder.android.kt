@@ -1,10 +1,12 @@
 package com.fr.husi.speedtest
 
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.fr.husi.repository.resolveAndroidRepository
+import io.github.vinceglb.filekit.absolutePath
+import io.github.vinceglb.filekit.createDirectories
+import io.github.vinceglb.filekit.parent
 import kotlinx.coroutines.Dispatchers
-import java.io.File
 
 /**
  * SpeedTestDatabase 安卓实现 —— 独立数据库文件 speedtest.db，
@@ -13,11 +15,11 @@ import java.io.File
 internal actual object SpeedTestDatabaseProvider {
     actual fun create(): SpeedTestDatabase {
         val repository = resolveAndroidRepository()
-        val dbFile = File(repository.filesDir, "speedtest.db")
-        dbFile.parentFile?.mkdirs()
+        val dbFile = repository.resolveDatabaseFile("speedtest.db")
+        dbFile.parent()?.createDirectories()
         return Room.databaseBuilder<SpeedTestDatabase>(
             context = repository.context,
-            name = dbFile.absolutePath,
+            name = dbFile.absolutePath(),
         )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

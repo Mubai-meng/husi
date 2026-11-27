@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.fr.husi.repository.resolveRepository
+import io.github.vinceglb.filekit.absolutePath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +36,7 @@ object SpeedTestSettings {
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val store: DataStore<Preferences> by lazy {
-        val file = File(resolveRepository().filesDir, "speedtest.preferences_pb")
+        val file = File(resolveRepository().filesDir.absolutePath(), "speedtest.preferences_pb")
         file.parentFile?.mkdirs()
         // 损坏兜底：这个文件是"可选设置"，丢了只是回默认值；没有 handler
         // 时 DataStore 会抛 CorruptionException，收集方（设置页 / snapshot）
