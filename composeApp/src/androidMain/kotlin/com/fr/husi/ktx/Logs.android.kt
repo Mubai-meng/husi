@@ -3,7 +3,7 @@ package com.fr.husi.ktx
 import android.util.Log
 import com.fr.husi.libcore.Libcore
 import com.fr.husi.proto.daemon.LogLevel
-import java.io.File
+import io.github.vinceglb.filekit.PlatformFile
 
 actual object Logs {
 
@@ -13,9 +13,12 @@ actual object Logs {
     @Volatile
     private var coreAttached = false
 
-    fun openFile(logFile: File, level: Int) {
+    fun openFile(logFile: PlatformFile, level: Int) {
         file?.close()
-        file = LogFile(logFile, LogLevel.forNumber(level) ?: LogLevel.WARN, truncate = true)
+        val threshold = LogLevel.fromValue(level)
+            .takeUnless { it is LogLevel.Unrecognized }
+            ?: LogLevel.WARN
+        file = LogFile(logFile, threshold, truncate = true)
     }
 
     fun attachCore() {

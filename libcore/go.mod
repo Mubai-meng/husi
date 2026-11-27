@@ -2,6 +2,8 @@ module github.com/xchacha20-poly1305/husi/libcore/v2
 
 go 1.27
 
+godebug multipathtcp=0
+
 tool (
 	github.com/sagernet/gomobile/cmd/gobind
 	github.com/sagernet/gomobile/cmd/gomobile
@@ -10,13 +12,12 @@ tool (
 )
 
 replace (
-	github.com/sagernet/sing-vmess => github.com/xchacha20-poly1305/sing-vmess v0.2.9-0.20261001065223-6e0057f95c32
+	github.com/sagernet/sing-vmess => github.com/xchacha20-poly1305/sing-vmess v0.2.9-0.20261120142420-bb1b0c7028c2
 
 // github.com/sagernet/sing-box => ../../sing-box
 )
 
 require (
-	filippo.io/age v1.3.2
 	github.com/coder/websocket v1.8.15
 	github.com/exclavenetwork/sing-juicity v0.3.1
 	github.com/godbus/dbus/v5 v5.2.2
@@ -42,7 +43,7 @@ require (
 	github.com/xchacha20-poly1305/anchor v0.9.0
 	github.com/xchacha20-poly1305/libping v0.10.5
 	github.com/xchacha20-poly1305/protect-go v0.2.0
-	github.com/xchacha20-poly1305/sing-trusttunnel v0.3.3-0.20260928134000-daacc8079caf
+	github.com/xchacha20-poly1305/sing-trusttunnel v0.4.0-beta.0
 	github.com/xchacha20-poly1305/stunuri-go v0.2.0
 	go4.org/netipx v0.0.0-20231129151722-fdeea329fbba
 	golang.org/x/mod v0.41.0
@@ -56,7 +57,6 @@ require (
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
-	filippo.io/hpke v0.4.0 // indirect
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect
 	github.com/ajg/form v1.5.1 // indirect
 	github.com/akutz/memconn v0.1.0 // indirect

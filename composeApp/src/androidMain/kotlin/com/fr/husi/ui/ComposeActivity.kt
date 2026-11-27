@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import com.fr.husi.compose.theme.isDarkMode
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
 
 open class ComposeActivity : PrivacyModeActivity() {
 

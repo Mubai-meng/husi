@@ -68,6 +68,7 @@ import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Switch
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.setPlainText
+import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
 import com.fr.husi.ktx.blankAsNull
 import com.fr.husi.resources.Res
@@ -85,7 +86,6 @@ import com.fr.husi.resources.more_vert
 import com.fr.husi.resources.search
 import com.fr.husi.utils.PackageCache
 import io.github.oikvpqya.compose.fastscroller.VerticalScrollbar
-import io.github.oikvpqya.compose.fastscroller.material3.defaultMaterialScrollbarStyle
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -326,9 +326,7 @@ internal fun AppListContent(
             VerticalScrollbar(
                 modifier = Modifier.fillMaxHeight(),
                 adapter = rememberScrollbarAdapter(scrollState = scrollState),
-                style = defaultMaterialScrollbarStyle().copy(
-                    thickness = 16.dp,
-                ),
+                style = HusiScrollbarDefaults.style(thickness = 16.dp),
             )
         }
     }

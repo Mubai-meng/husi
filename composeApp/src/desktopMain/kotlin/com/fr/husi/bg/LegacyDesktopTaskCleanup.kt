@@ -2,9 +2,14 @@ package com.fr.husi.bg
 
 import com.fr.husi.DesktopPaths
 import com.fr.husi.ktx.Logs
+import com.fr.husi.ktx.deleteBlocking
 import com.fr.husi.platform.Platform
 import com.fr.husi.platform.PlatformInfo
-import java.io.File
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.absolutePath
+import io.github.vinceglb.filekit.exists
+import io.github.vinceglb.filekit.name
+import io.github.vinceglb.filekit.resolve
 import java.nio.charset.Charset
 
 internal object LegacyDesktopTaskCleanup {
@@ -15,7 +20,7 @@ internal object LegacyDesktopTaskCleanup {
         for (taskId in taskIds) {
             runCatching {
                 when (PlatformInfo.platform) {
-                    Platform.Android -> error("Unsupported desktop platform")
+                    Platform.Android, Platform.Web -> error("Unsupported desktop platform")
                     Platform.Linux -> purgeLinuxTask(taskId)
                     Platform.MacOs -> purgeMacTask(taskId)
                     Platform.Windows -> purgeWindowsTask(taskId)
@@ -49,7 +54,7 @@ internal object LegacyDesktopTaskCleanup {
         }
     }
 
-    private fun linuxUnitFile(taskId: String, suffix: String): File {
+    private fun linuxUnitFile(taskId: String, suffix: String): PlatformFile {
         return DesktopPaths.linuxSystemdUserDir
             .resolve("$UNIT_PREFIX.$taskId.$suffix")
     }
@@ -62,7 +67,7 @@ internal object LegacyDesktopTaskCleanup {
         if (!agentFile.exists()) return
 
         runCatching {
-            runCommand("launchctl", "bootout", macUserDomainTarget(), agentFile.absolutePath)
+            runCommand("launchctl", "bootout", macUserDomainTarget(), agentFile.absolutePath())
         }.onFailure {
             Logs.w("bootout launch agent $label", it)
         }
@@ -113,8 +118,8 @@ internal object LegacyDesktopTaskCleanup {
             ?: Charset.defaultCharset()
     }
 
-    private fun deleteFileIfPresent(file: File) {
+    private fun deleteFileIfPresent(file: PlatformFile) {
         if (!file.exists()) return
-        check(file.delete()) { "failed to delete ${file.absolutePath}" }
+        check(file.deleteBlocking()) { "failed to delete ${file.absolutePath()}" }
     }
 }

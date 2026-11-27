@@ -7,6 +7,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.viewModelScope
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
+import com.fr.husi.database.preference.setBlocking
 import com.fr.husi.utils.AppScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

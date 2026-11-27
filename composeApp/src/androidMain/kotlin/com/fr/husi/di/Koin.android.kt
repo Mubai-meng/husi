@@ -1,24 +1,24 @@
 package com.fr.husi.di
 
 import com.fr.husi.bg.ServiceEventMirror
+import com.fr.husi.bg.withBackgroundProcess
 import com.fr.husi.compose.material3.PlatformMaterialApi
 import com.fr.husi.compose.material3.TvPlatformMaterialApi
 import com.fr.husi.compose.material3.standardPlatformMaterialApi
 import com.fr.husi.compose.theme.PlatformThemeApi
 import com.fr.husi.compose.theme.TvPlatformThemeApi
 import com.fr.husi.compose.theme.standardPlatformThemeApi
-import com.fr.husi.net.BackgroundProcessHttpFetcher
-import com.fr.husi.net.BackgroundProcessWebDAVClient
-import com.fr.husi.net.GrpcHttpFetcher
-import com.fr.husi.net.GrpcWebDAVClient
-import com.fr.husi.net.HttpFetcher
-import com.fr.husi.net.WebDAVClient
+import com.fr.husi.database.DataStore
+import com.fr.husi.net.canUseHttpEngineForCert
+import com.fr.husi.net.createHttpEngineCallFactory
+import com.fr.husi.net.isHttpEngineSupported
 import com.fr.husi.repository.AndroidRepository
-import com.fr.husi.repository.Repository
+import com.fr.husi.repository.LocalRepository
 import com.fr.husi.repository.resolveRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import okhttp3.Call
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -38,11 +38,11 @@ internal actual fun platformThemeApi(): PlatformThemeApi {
     }
 }
 
-internal actual fun platformRepositoryModule(repository: Repository): Module = module {
+internal actual fun platformRepositoryModule(repository: LocalRepository): Module = module {
     val androidRepository = repository as? AndroidRepository
         ?: error("Android platform requires AndroidRepository, got ${repository::class.qualifiedName}")
     single<AndroidRepository> { androidRepository }
-    single<Repository> { get<AndroidRepository>() }
+    single<LocalRepository> { get<AndroidRepository>() }
     if (repository.isMainProcess) {
         single {
             ServiceEventMirror(
@@ -53,13 +53,26 @@ internal actual fun platformRepositoryModule(repository: Repository): Module = m
     }
 }
 
-private val androidHttpModule = module {
-    single<HttpFetcher> { BackgroundProcessHttpFetcher(GrpcHttpFetcher(coreClient = get())) }
-    single<WebDAVClient> { BackgroundProcessWebDAVClient(GrpcWebDAVClient(coreClient = get())) }
+internal actual fun platformKoinModules(): List<Module> = listOf(androidNavigationModule)
+
+internal actual suspend fun prepareHttpRoots() = withBackgroundProcess {}
+
+internal actual fun platformDirectCallFactory(repository: LocalRepository): suspend (isHttps: Boolean) -> Call.Factory? {
+    if (!isHttpEngineSupported()) {
+        return { null }
+    }
+    val context = (repository as AndroidRepository).context
+    val factory by lazy { createHttpEngineCallFactory(context) }
+    return { isHttps ->
+        if (!isHttps
+            || canUseHttpEngineForCert(DataStore.certProvider.get(), DataStore.httpEngineAllowSystemCert.get())
+        ) {
+            factory
+        } else {
+            null
+        }
+    }
 }
 
-internal actual fun platformKoinModules(): List<Module> =
-    listOf(androidNavigationModule, androidHttpModule)
-
-internal actual fun coreClientBasePath(repository: Repository): String =
+internal actual fun coreClientBasePath(repository: LocalRepository): String =
     (repository as AndroidRepository).context.filesDir.path

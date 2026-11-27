@@ -6,23 +6,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.fr.husi.ktx.runOnMainDispatcher
+import com.fr.husi.ktx.toJavaFile
 import com.fr.husi.repository.resolveRepository
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.share
-import java.io.File
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.extension
 
 @Composable
-internal actual fun rememberShareBackupFile(): (File) -> Unit {
+internal actual fun rememberShareBackupFile(): (PlatformFile) -> Unit {
     val context = LocalContext.current
     return remember(context) {
         { file ->
             val fileUri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.cache",
-                file,
+                file.toJavaFile(),
             )
+            val mimeType = if (file.extension == BackupViewModel.BACKUP_FILE_EXTENSION) {
+                "application/json"
+            } else {
+                "application/octet-stream"
+            }
             val intent = Intent(Intent.ACTION_SEND)
-                .setType("application/json")
+                .setType(mimeType)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_STREAM, fileUri)
 

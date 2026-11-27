@@ -31,6 +31,7 @@ import com.fr.husi.compose.collectAsStateWithLifecycle
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.preferenceGroup
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.setBlocking
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.readableMessage
 import com.fr.husi.permission.AppPermission

@@ -9,6 +9,7 @@ import dev.nucleusframework.scheduler.TaskRegistry
 import dev.nucleusframework.scheduler.TaskResult
 import dev.nucleusframework.scheduler.testing.TestDesktopTaskScheduler
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.reset
 import com.fr.husi.test.HusiKoinTest
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest

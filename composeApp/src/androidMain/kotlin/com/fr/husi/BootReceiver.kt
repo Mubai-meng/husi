@@ -5,8 +5,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
 import com.fr.husi.repository.resolveAndroidRepository
 import com.fr.husi.repository.resolveRepository
 

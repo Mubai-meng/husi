@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.fr.husi.compose.BoxedVerticalScrollbar
 import com.fr.husi.compose.fadingEdge
 import com.fr.husi.compose.rememberSwipeToDismissBoxStateUnsaveable
+import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.theme.LogColors
 import com.fr.husi.ktx.formatBytes
 import com.fr.husi.resources.Res
@@ -46,8 +47,8 @@ import com.fr.husi.resources.connection_empty_search
 import com.fr.husi.resources.connection_speed
 import com.fr.husi.resources.connection_status_closed
 import com.fr.husi.resources.delete_forever
+import com.fr.husi.resources.smart_status
 import com.fr.husi.resources.traffic
-import io.github.oikvpqya.compose.fastscroller.material3.defaultMaterialScrollbarStyle
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -121,9 +122,7 @@ internal fun DashboardConnectionsScreen(
                     .padding(contentPadding)
                     .fillMaxHeight(),
                 adapter = rememberScrollbarAdapter(scrollState = listState),
-                style = defaultMaterialScrollbarStyle().copy(
-                    thickness = 12.dp,
-                ),
+                style = HusiScrollbarDefaults.style(),
             )
         }
     }
@@ -226,6 +225,18 @@ private fun ConnectionCard(
                         Color.Green
                     },
                 )
+                val smart = connection.smart
+                if (smart != null && smart.blockState.isNotBlank() && smart.blockState != SmartConnectionInfo.SMART_BLOCK_NORMAL) {
+                    Text(
+                        text = "${stringResource(Res.string.smart_status)}: ${smartBlockStateLabel(smart.blockState)}",
+                        fontSize = 14.sp,
+                        color = if (smart.blockState == SmartConnectionInfo.SMART_BLOCK_BLOCKED) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.tertiary
+                        },
+                    )
+                }
             }
             processInfo?.icon?.let { icon ->
                 ProcessIcon(

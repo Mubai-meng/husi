@@ -12,12 +12,14 @@ import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import com.fr.husi.Key
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
 import com.fr.husi.fmt.LOCALHOST4
 import com.fr.husi.fmt.SingBoxOptions
 import com.fr.husi.fmt.hysteria.HysteriaBean
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.blankAsNull
 import com.fr.husi.ktx.listByLineIgnoringComments
+import com.fr.husi.ktx.runOnMainDispatcher
 import com.fr.husi.repository.resolveAndroidRepository
 import com.fr.husi.repository.resolveRepository
 import com.fr.husi.resources.Res
@@ -49,11 +51,13 @@ class VpnService : BaseVpnService(),
     var conn: ParcelFileDescriptor? = null
 
     private var metered = false
+    private var defaultSessionName = ""
 
     override var upstreamInterfaceName: String? = null
 
     override suspend fun startProcesses() {
         ServiceRegistry.vpnService = this
+        defaultSessionName = resolveRepository().getString(Res.string.app_name)
         super.startProcesses() // launch proxy instance
     }
 
@@ -65,7 +69,7 @@ class VpnService : BaseVpnService(),
             .apply { acquire() }
     }
 
-    override fun killProcesses() {
+    override suspend fun killProcesses() {
         conn?.close()
         conn = null
         super.killProcesses()
@@ -82,6 +86,12 @@ class VpnService : BaseVpnService(),
         ServiceNotification(this, profileName, "service-vpn")
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null) {
+            if (data.state == ServiceState.Stopped) {
+                clearStaleForegroundState(startId)
+            }
+            return START_NOT_STICKY
+        }
         if (DataStore.serviceMode.getBlocking() == Key.MODE_VPN) {
             if (prepare(this) != null) {
                 requestVpnPermission()
@@ -100,7 +110,7 @@ class VpnService : BaseVpnService(),
             Intent(this, VpnRequestActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        runBlocking { VpnRequestNotification.show(this@VpnService) }
+        runOnMainDispatcher { VpnRequestNotification.show(applicationContext) }
     }
 
     inner class NullConnectionException : NullPointerException() {
@@ -112,7 +122,7 @@ class VpnService : BaseVpnService(),
     fun startVpn(): Int {
         // address & route & MTU ...... use GUI config
         val sessionName = DataStore.vpnSessionName.getBlocking().trim().blankAsNull()
-            ?: runBlocking { resolveRepository().getString(Res.string.app_name) }
+            ?: defaultSessionName
         val builder = Builder().setConfigureIntent(resolveAndroidRepository().configureIntent(this))
             .setSession(sessionName)
             .setMtu(DataStore.mtu.getBlocking())
@@ -289,8 +299,13 @@ class VpnService : BaseVpnService(),
     override fun onRevoke() = stopRunner()
 
     override fun onDestroy() {
-        ServiceRegistry.vpnService = null
-        super.onDestroy()
+        conn?.close()
+        conn = null
+        super<BaseService.Interface>.onDestroy()
+        if (ServiceRegistry.vpnService === this) {
+            ServiceRegistry.vpnService = null
+        }
+        super<BaseVpnService>.onDestroy()
     }
 
     private val privateRoutes

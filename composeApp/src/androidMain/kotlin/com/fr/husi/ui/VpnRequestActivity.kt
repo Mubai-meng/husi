@@ -10,16 +10,18 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.content.getSystemService
+import androidx.lifecycle.lifecycleScope
 import com.fr.husi.Key
 import com.fr.husi.bg.VpnRequestNotification
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.broadcastReceiver
 import com.fr.husi.ktx.showToast
 import com.fr.husi.repository.resolveRepository
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.vpn_permission_denied
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 class VpnRequestActivity : PrivacyModeActivity() {
     private var receiver: BroadcastReceiver? = null
@@ -44,10 +46,14 @@ class VpnRequestActivity : PrivacyModeActivity() {
 
     private val connect = registerForActivityResult(StartService()) {
         if (it) {
-            val text = runBlocking { resolveRepository().getString(Res.string.vpn_permission_denied) }
-            showToast(text, long = true)
+            lifecycleScope.launch {
+                val text = resolveRepository().getString(Res.string.vpn_permission_denied)
+                showToast(text, long = true)
+                finish()
+            }
+        } else {
+            finish()
         }
-        finish()
     }
 
     override fun onDestroy() {

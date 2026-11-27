@@ -30,8 +30,10 @@ import com.fr.husi.compose.TwoTargetSwitchPreference
 import com.fr.husi.compose.ValidatedTextField
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.setBlocking
 import com.fr.husi.ktx.findActivity
 import com.fr.husi.ktx.getColour
+import com.fr.husi.net.isHttpEngineSupported
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.acquire_wake_lock
 import com.fr.husi.resources.acquire_wake_lock_summary
@@ -53,7 +55,10 @@ import com.fr.husi.resources.format_align_left
 import com.fr.husi.resources.hide_launcher_icon
 import com.fr.husi.resources.hide_launcher_icon_confirm
 import com.fr.husi.resources.hide_launcher_icon_summary
+import com.fr.husi.resources.http_engine_allow_system_cert
+import com.fr.husi.resources.http_engine_allow_system_cert_summary
 import com.fr.husi.resources.http_proxy_bypass
+import com.fr.husi.resources.https
 import com.fr.husi.resources.keyboard_tab
 import com.fr.husi.resources.label
 import com.fr.husi.resources.legend_toggle
@@ -360,6 +365,25 @@ private fun Context.setComponentEnabled(component: ComponentName, enabled: Boole
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         },
         PackageManager.DONT_KILL_APP,
+    )
+}
+
+@Composable
+internal actual fun HttpEngineSystemCertPreference() {
+    if (!isHttpEngineSupported()) return
+    val value by DataStore.httpEngineAllowSystemCert.collectAsStateWithLifecycle()
+    SwitchPreference(
+        value = value,
+        onValueChange = { DataStore.httpEngineAllowSystemCert.setBlocking(it) },
+        title = { Text(stringResource(Res.string.http_engine_allow_system_cert)) },
+        icon = {
+            MaskedIcon(
+                Res.drawable.https,
+                color = IconMaskColors.IconCoral,
+                shape = IconMaskShapes.credential(),
+            )
+        },
+        summary = { Text(stringResource(Res.string.http_engine_allow_system_cert_summary)) },
     )
 }
 

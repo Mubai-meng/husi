@@ -4,10 +4,10 @@ import com.fr.husi.ktx.blankAsNull
 import com.fr.husi.platform.Platform
 import com.fr.husi.platform.PlatformInfo
 import com.fr.husi.ui.dashboard.ProcessInfo
-import java.io.File
+import io.github.vinceglb.filekit.PlatformFile
 
 internal object DesktopAppIcons {
-    private val defaultPixmapsDir = File(File("/usr/share"), "pixmaps")
+    private val defaultPixmapsDir = PlatformFile(PlatformFile("/usr/share"), "pixmaps")
 
     fun resolve(processPath: String): ProcessInfo? {
         return resolve(
@@ -23,7 +23,7 @@ internal object DesktopAppIcons {
         platform: Platform,
         env: Map<String, String>,
         userHomeProperty: String?,
-        pixmapsDir: File = defaultPixmapsDir,
+        pixmapsDir: PlatformFile = defaultPixmapsDir,
     ): ProcessInfo? {
         val path = processPath.trim().blankAsNull() ?: return null
         return when (platform) {
@@ -38,7 +38,7 @@ internal object DesktopAppIcons {
         processPath: String,
         env: Map<String, String>,
         userHomeProperty: String?,
-        pixmapsDir: File,
+        pixmapsDir: PlatformFile,
     ): ProcessInfo? {
         val entry = LinuxDesktopEntries.find(processPath, env, userHomeProperty) ?: return null
         val iconFile = entry.iconName?.let { iconName ->

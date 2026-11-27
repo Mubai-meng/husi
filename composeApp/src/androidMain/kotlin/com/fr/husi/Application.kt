@@ -2,26 +2,35 @@ package com.fr.husi
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Build
 import android.os.StrictMode
-import com.fr.husi.Key
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.getSystemService
 import com.fr.husi.bg.AppChangeReceiver
 import com.fr.husi.bg.DefaultNetworkMonitor
+import com.fr.husi.bg.ProxyService
 import com.fr.husi.bg.RouteAssetUpdater
+import com.fr.husi.bg.ServiceNotification
+import com.fr.husi.bg.ServiceRegistry
+import com.fr.husi.bg.ServiceState
 import com.fr.husi.bg.SubscriptionUpdater
+import com.fr.husi.bg.VpnService
 import com.fr.husi.bg.migrateCustomRouteAssets
 import com.fr.husi.compose.clearClipboardImageCache
 import com.fr.husi.database.DataStore
 import com.fr.husi.database.SagerDatabase
+import com.fr.husi.database.preference.getBlocking
 import com.fr.husi.di.initHusiKoin
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.invariantDirectoryPathString
 import com.fr.husi.ktx.runOnDefaultDispatcher
 import com.fr.husi.ktx.runOnIoDispatcher
+import com.fr.husi.ktx.runOnMainDispatcher
 import com.fr.husi.libcore.Libcore
 import com.fr.husi.libcore.loadCA
 import com.fr.husi.repository.AndroidRepository
@@ -31,11 +40,15 @@ import com.fr.husi.utils.CrashHandler
 import com.fr.husi.utils.PackageCache
 import com.fr.husi.utils.installBundledRuleSets
 import go.Seq
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.createDirectories
+import io.github.vinceglb.filekit.resolve
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.work.Configuration as WorkConfiguration
 
 class Application : Application(),
@@ -49,7 +62,7 @@ class Application : Application(),
         repository = SagerRepository(this, isMainProcess, isBgProcess)
     }
 
-    val externalAssets: File by lazy { getExternalFilesDir(null) ?: filesDir }
+    val externalAssets: PlatformFile by lazy { PlatformFile(getExternalFilesDir(null) ?: filesDir) }
     private val appId by lazy { packageName }
     private val process by lazy { tryGetProcessName() }
     val isMainProcess get() = process == appId
@@ -62,8 +75,15 @@ class Application : Application(),
         System.setProperty(DEBUG_PROPERTY_NAME, DEBUG_PROPERTY_VALUE_ON)
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler)
 
+        if (isBgProcess) {
+            runOnMainDispatcher {
+                delay(500.milliseconds)
+                clearStaleServiceIfNeeded()
+            }
+        }
+
         if (isMainProcess) runOnIoDispatcher {
-            clearClipboardImageCache(cacheDir)
+            clearClipboardImageCache(PlatformFile(cacheDir))
         }
 
         if (isMainProcess) TaildropSendService.observe(this)
@@ -84,7 +104,7 @@ class Application : Application(),
             repository.updateNotificationChannels()
         }
 
-        externalAssets.mkdirs()
+        externalAssets.createDirectories()
         val isDebug = runBlocking { DataStore.advancedFeature(Key.ADVANCED_DEBUG) } != null
         if (!isDebug) {
             Logs.openFile(externalAssets.resolve(LOG_FILE_NAME), DataStore.logLevel.getBlocking())
@@ -131,11 +151,25 @@ class Application : Application(),
         )
     }
 
+    private fun clearStaleServiceIfNeeded() {
+        val activeState = ServiceRegistry.baseService?.data?.state
+        if (activeState != null && activeState != ServiceState.Stopped) return
+
+        val hasStaleNotification = getSystemService<NotificationManager>()
+            ?.activeNotifications
+            ?.any { it.id == ServiceNotification.NOTIFICATION_ID } == true
+        if (!hasStaleNotification) return
+
+        stopService(Intent(this, VpnService::class.java))
+        stopService(Intent(this, ProxyService::class.java))
+        NotificationManagerCompat.from(this).cancel(ServiceNotification.NOTIFICATION_ID)
+    }
+
     private fun initCore(isDebug: Boolean) {
         Seq.setContext(this)
         Libcore.initCore(
-            cacheDir.invariantDirectoryPathString(),
-            filesDir.invariantDirectoryPathString(),
+            PlatformFile(cacheDir).invariantDirectoryPathString(),
+            PlatformFile(filesDir).invariantDirectoryPathString(),
             externalAssets.invariantDirectoryPathString(),
             DataStore.logMaxLine.getBlocking(),
             DataStore.logLevel.getBlocking(),

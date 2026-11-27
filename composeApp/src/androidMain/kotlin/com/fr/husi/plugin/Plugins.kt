@@ -6,6 +6,7 @@ import android.content.pm.ProviderInfo
 import android.content.pm.Signature
 import android.os.Build
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.sha256Hex
 import com.fr.husi.repository.resolveRepository

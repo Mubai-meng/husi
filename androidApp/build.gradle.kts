@@ -19,6 +19,8 @@ android {
         }
         ndkVersion = "28.2.13676358"
     }
+    // The Bouncy Castle provider, TLS and utility JARs carry the same license.
+    packaging.resources.pickFirsts += "META-INF/LICENSE.md"
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -49,6 +51,4 @@ dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.room.runtime)
-    debugImplementation(project.dependencies.platform(libs.androidx.compose.bom))
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

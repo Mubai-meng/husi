@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.fr.husi.compose.theme.AppTheme
 import com.fr.husi.database.DataStore
+import com.fr.husi.database.preference.getBlocking
+import com.fr.husi.database.preference.setBlocking
 import com.fr.husi.permission.LocalPermissionPlatform
 import com.fr.husi.permission.rememberAndroidPermissionPlatform
 import com.fr.husi.repository.resolveRepository

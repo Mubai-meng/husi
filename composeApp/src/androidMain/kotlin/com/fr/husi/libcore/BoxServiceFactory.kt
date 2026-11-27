@@ -4,6 +4,9 @@ import com.fr.husi.BuildConfig
 import com.fr.husi.CertProvider
 import com.fr.husi.bg.AndroidPlatformInterface
 import com.fr.husi.repository.resolveAndroidRepository
+import io.github.vinceglb.filekit.absolutePath
+import io.github.vinceglb.filekit.createDirectories
+import io.github.vinceglb.filekit.resolve
 
 fun createBoxService(isBgProcess: Boolean): Service? {
     return if (isBgProcess) {
@@ -11,8 +14,8 @@ fun createBoxService(isBgProcess: Boolean): Service? {
         // Same parent directory StartService uses for the long-lived pool; URL
         // tests create transient subdirs under it via pluginpool.RunWithPlugins.
         val pluginDir = resolveAndroidRepository().noBackupFilesDir.resolve("plugin")
-        pluginDir.mkdirs()
-        service.setPluginWorkingDir(pluginDir.absolutePath)
+        pluginDir.createDirectories()
+        service.setPluginWorkingDir(pluginDir.absolutePath())
         service
     } else {
         null
