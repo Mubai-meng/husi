@@ -299,6 +299,7 @@
     <string name="naive_tunnel_timeout">Tunnel Timeout (s)</string>
     <string name="naive_idle_timeout">Idle Timeout (s)</string>
     <string name="backup_groups_and_configurations">Groups and configurations</string>
+    <string name="backup_import_custom_plugins_skipped">Custom plugin profiles skipped: %1$d</string>
     <string name="backup_rules">Routing rules</string>
     <string name="backup_summary">If the routing settings are not backed up with configurations, then custom outbounds will be lost.</string>
     <string name="backup_age_recipient">age public key</string>
@@ -333,6 +334,9 @@
     <string name="connection_test_delete_unavailable">Clear unavailable</string>
     <string name="move">Move</string>
     <string name="hop_interval">Port Hopping Interval(second)</string>
+    <string name="shadowquic_hop_interval">Port hopping interval</string>
+    <string name="shadowquic_hop_interval_jitter">Port hopping jitter</string>
+    <string name="duration_minimum">Enter a duration of at least %1$s.</string>
     <string name="hysteria_hop_interval_range_hint">Use - to set a range, for example 10s-20s.</string>
     <string name="hysteria_bbr_profile">BBR Profile</string>
     <string name="hysteria_bbr_profile_conservative">Conservative</string>

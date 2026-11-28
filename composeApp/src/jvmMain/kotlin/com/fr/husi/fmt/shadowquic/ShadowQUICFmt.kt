@@ -6,6 +6,7 @@ import com.fr.husi.fmt.LOCALHOST4
 import com.fr.husi.fmt.protectPath
 import com.fr.husi.ktx.blankAsNull
 import com.fr.husi.ktx.listByLineOrComma
+import com.fr.husi.ktx.parseGoDuration
 import com.fr.husi.ktx.queryParameterNotBlank
 import com.fr.husi.ktx.toJsonStringKxs
 import com.fr.husi.ktx.writeText
@@ -177,6 +178,15 @@ fun ShadowQUICBean.buildShadowQUICConfig(
                 },
             )
             put("addr", pluginDialAddress())
+            if (subProtocol == ShadowQUICBean.SUB_PROTOCOL_SHADOW_QUIC && hopInterval.isNotBlank()) {
+                putJsonObject("port-hopping") {
+                    put("enable", true)
+                    put("interval", parseGoDuration(hopInterval).inWholeMilliseconds)
+                    hopIntervalJitter.blankAsNull()?.let {
+                        put("interval-jitter", parseGoDuration(it).inWholeMilliseconds)
+                    }
+                }
+            }
             put("username", username)
             put("password", password)
             put("server-name", pluginServerName(sni))

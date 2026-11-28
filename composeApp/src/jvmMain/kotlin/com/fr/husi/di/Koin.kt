@@ -2,6 +2,7 @@ package com.fr.husi.di
 
 import com.fr.husi.PLUGIN_CA_FILE
 import com.fr.husi.bg.AppUpdateAutoChecker
+import com.fr.husi.bg.GitHubApi
 import com.fr.husi.compose.material3.PlatformMaterialApi
 import com.fr.husi.compose.theme.PlatformThemeApi
 import com.fr.husi.core.CoreClient
@@ -9,11 +10,16 @@ import com.fr.husi.core.CoreVersionCache
 import com.fr.husi.core.WireCoreClient
 import com.fr.husi.core.remote.RemoteControlManager
 import com.fr.husi.database.SagerDatabase
+import com.fr.husi.group.OpenOnlineConfigApi
+import com.fr.husi.group.SIP008Api
 import com.fr.husi.net.AppHttpClient
 import com.fr.husi.net.HttpFetcher
-import com.fr.husi.net.OkHttpFetcher
-import com.fr.husi.net.OkHttpWebDAVClient
+import com.fr.husi.net.RawHttpApi
+import com.fr.husi.net.RetrofitHttpFetcher
+import com.fr.husi.net.RetrofitWebDAVClient
+import com.fr.husi.net.WebDAVApi
 import com.fr.husi.net.WebDAVClient
+import com.fr.husi.net.createAppRetrofit
 import com.fr.husi.repository.LocalRepository
 import com.fr.husi.repository.Repository
 import com.fr.husi.tailscale.TaildropSendManager
@@ -33,6 +39,8 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import retrofit2.Retrofit
+import retrofit2.create
 
 private fun commonUiModule() = module {
     single<Repository> { get<LocalRepository>() }
@@ -52,8 +60,16 @@ private fun commonUiModule() = module {
             platformDirectCallFactory(repository),
         )
     }
-    single<HttpFetcher> { OkHttpFetcher(get()) }
-    single<WebDAVClient> { OkHttpWebDAVClient(get()) }
+    single {
+        createAppRetrofit(callFactory = get<AppHttpClient>())
+    }
+    single<RawHttpApi> { get<Retrofit>().create() }
+    single<WebDAVApi> { get<Retrofit>().create() }
+    single<GitHubApi> { get<Retrofit>().create() }
+    single<SIP008Api> { get<Retrofit>().create() }
+    single<OpenOnlineConfigApi> { get<Retrofit>().create() }
+    single<HttpFetcher> { RetrofitHttpFetcher(get()) }
+    single<WebDAVClient> { RetrofitWebDAVClient(get()) }
     single { CoreVersionCache(coreClient = get()) }
     single {
         // Written at startup from the user's certificate provider: by loadCA() on Android, by

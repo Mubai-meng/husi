@@ -96,6 +96,7 @@ import com.fr.husi.resources.backup_age_recipient_optional
 import com.fr.husi.resources.backup_age_restore_title
 import com.fr.husi.resources.backup_groups_and_configurations
 import com.fr.husi.resources.backup_import
+import com.fr.husi.resources.backup_import_custom_plugins_skipped
 import com.fr.husi.resources.backup_import_summary
 import com.fr.husi.resources.backup_rules
 import com.fr.husi.resources.backup_summary
@@ -433,6 +434,9 @@ internal fun BackupScreen(
                         importGroupsAndConfig,
                         importRules,
                         importSettings,
+                        onCustomPluginsSkipped = { count ->
+                            snackbar.show(StringOrRes.ResWithParams(Res.string.backup_import_custom_plugins_skipped, count))
+                        },
                     )
                 }
             },
