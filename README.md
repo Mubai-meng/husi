@@ -1,106 +1,106 @@
-# Husi (虎兕)
+# Husi（虎兕）
 
-Husi is a non-professional proxy-set-based multiplatform proxy tool set.
+Husi 是一个基于代理集合（proxy-set）的跨平台代理工具集，面向非专业用户设计，开箱即用。
 
-## 📲 Install & Run
+## 📲 安装与运行
 
 ### Android
 
-[![Get it on Obtainium](./docs/assets/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.fr.husi%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fxchacha20-poly1305%2Fhusi%22%2C%22author%22%3A%22xchacha20-poly1305%22%2C%22name%22%3A%22husi%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5E%28%3F%21plugin-%29%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
+[![通过 Obtainium 获取](./docs/assets/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.fr.husi%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fxchacha20-poly1305%2Fhusi%22%2C%22author%22%3A%22xchacha20-poly1305%22%2C%22name%22%3A%22husi%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5E%28%3F%21plugin-%29%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
 
-Or [Pre-release](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.fr.husi%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fxchacha20-poly1305%2Fhusi%22%2C%22author%22%3A%22xchacha20-poly1305%22%2C%22name%22%3A%22husi%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5E%28%3F%21plugin-%29%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D)
+或 [预发布版](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.fr.husi%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fxchacha20-poly1305%2Fhusi%22%2C%22author%22%3A%22xchacha20-poly1305%22%2C%22name%22%3A%22husi%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5E%28%3F%21plugin-%29%5C%22%2C%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D)
 
-### Desktop
+### 桌面端
 
-* **Java requirement:** Standard packages (`deb`, `rpm`, `pacman`, `tarball`, `.dmg`, and standard Windows `.zip`/`.msi`) have no bundled JRE for end users and require system **Java Runtime >= 21**. `AppImage`, `Flatpak`, and Windows `-jbr` packages bundle a `jlink`-trimmed [JetBrains Runtime](https://github.com/JetBrains/JetBrainsRuntime) and do not require system Java.
-* **Privilege model:** The launcher and UI run unprivileged. Privileges live in the separate `husi-core` daemon (`husi-core service install`; systemd / launchd / Windows SCM service `husi-daemon`). Without the daemon, the UI falls back to an unprivileged session host; TUN requires the daemon (or NetworkManager on Linux).
+* **Java 要求：** 标准发行包（`deb`、`rpm`、`pacman`、`tarball`、`.dmg`，以及标准 Windows `.zip` / `.msi`）不内置 JRE，需要系统安装 **Java 运行时 ≥ 21**。`AppImage`、`Flatpak` 和 Windows `-jbr` 发行包内置了经 `jlink` 裁剪的 [JetBrains Runtime](https://github.com/JetBrains/JetBrainsRuntime)，无需系统 Java。
+* **权限模型：** 启动器与界面以非特权用户身份运行；特权操作位于独立的 `husi-core` 守护进程中（通过 `husi-core service install` 安装，支持 systemd / launchd / Windows SCM 服务 `husi-daemon`）。未安装守护进程时，界面会退化为非特权会话宿主；TUN 功能需要守护进程（Linux 上也可使用 NetworkManager）。
 
 #### Linux
 
-* **Native packages (`deb`, `rpm`, `pacman`):** Install and enable the daemon automatically and ship a polkit action so privilege prompts name the daemon cleanly.
-* **Installing without root:**
-  * **`tarball` (`.tar.zst`):** Unpacks a relocatable app subtree with its own installer:
+* **原生发行包（`deb`、`rpm`、`pacman`）：** 安装时自动配置并启用守护进程，同时附带 polkit 动作，让提权提示中能清晰显示守护进程名称。
+* **免 root 安装：**
+  * **`tarball`（`.tar.zst`）：** 解压出可移植的应用目录，自带安装脚本：
 
     ```shell
-    ./install.sh                     # installs under ~/.local, no root anywhere
-    ./install.sh --with-daemon       # ... and installs the daemon too, via pkexec
-    ./install.sh --prefix /opt/husi  # or somewhere else entirely
+    ./install.sh                     # 安装到 ~/.local，全程无需 root
+    ./install.sh --with-daemon       # 同时通过 pkexec 安装守护进程
+    ./install.sh --prefix /opt/husi  # 或指定其他安装路径
     ```
 
-    `install.sh` copies the tree to `<prefix>/lib`, symlinks `<prefix>/bin`, registers a desktop entry and icon under `$XDG_DATA_HOME` with absolute paths (so the application menu and URL schemes work whether or not `<prefix>/bin` is on `PATH`), and creates a matching `uninstall.sh`. Without `--with-daemon`, nothing requests privileges; Husi still runs as a local proxy, and TUN can use either NetworkManager or the daemon installed later from Settings.
-  * **`AppImage`:** Single self-contained file with a bundled JetBrains Runtime.
-  * **`Flatpak`:** Sandboxed package with the same bundled runtime.
+    `install.sh` 会将目录复制到 `<prefix>/lib`，在 `<prefix>/bin` 创建符号链接，并在 `$XDG_DATA_HOME` 下注册桌面入口与图标（使用绝对路径，因此无论 `<prefix>/bin` 是否在 `PATH` 中，应用菜单与 URL Scheme 均可正常工作），同时生成对应的 `uninstall.sh`。不使用 `--with-daemon` 时全程不会请求提权；Husi 仍可作为本地代理运行，TUN 可使用 NetworkManager，或稍后从设置中安装守护进程。
+  * **`AppImage`：** 单文件自包含发行包，内置 JetBrains Runtime。
+  * **`Flatpak`：** 沙箱化发行包，同样内置运行时。
 
-  On tarball and AppImage installs, installing the daemon through `pkexec` uses a generic polkit prompt because `husi-core` lives under a user-writable prefix; you can also run `husi-core service install` as root.
-* **Config directory:** `$XDG_CONFIG_HOME/husi/` if set, otherwise `$HOME/.config/husi/`. The launcher reads optional user config files there:
-  * `<config-dir>/husi/desktop-java-opts.conf` for JVM options
-  * `<config-dir>/husi/desktop-app-args.conf` for application startup arguments
+  在 tarball 与 AppImage 安装方式下，通过 `pkexec` 安装守护进程时会使用通用 polkit 提示，因为 `husi-core` 位于用户可写的前缀目录下；也可以直接以 root 运行 `husi-core service install`。
+* **配置目录：** 优先使用 `$XDG_CONFIG_HOME/husi/`，未设置时使用 `$HOME/.config/husi/`。启动器会读取其中的可选用户配置文件：
+  * `<config-dir>/husi/desktop-java-opts.conf` —— JVM 参数
+  * `<config-dir>/husi/desktop-app-args.conf` —— 应用启动参数
 
 #### macOS
 
-Install `Husi.app` from the `.dmg` image (requires system Java 21+). Optional user config files live under:
+从 `.dmg` 镜像安装 `Husi.app`（需要系统 Java 21+）。可选用户配置文件位于：
 
-* `~/Library/Application Support/husi/desktop-java-opts.conf` for JVM options
-* `~/Library/Application Support/husi/desktop-app-args.conf` for application startup arguments
+* `~/Library/Application Support/husi/desktop-java-opts.conf` —— JVM 参数
+* `~/Library/Application Support/husi/desktop-app-args.conf` —— 应用启动参数
 
 #### Windows
 
-Windows releases come in two pairs:
+Windows 发行版分为两对：
 
-* Standard `.zip` and `.msi` (require system Java 21+).
-* `-jbr.zip` and `-jbr.msi` (bundle a JetBrains Runtime in `runtime\` next to the launcher; the launcher prefers it over system Java unless overridden by the `JAVA` environment variable).
+* 标准 `.zip` 与 `.msi`（需要系统 Java 21+）。
+* `-jbr.zip` 与 `-jbr.msi`（在启动器旁的 `runtime\` 目录内置 JetBrains Runtime；启动器优先使用它，除非通过 `JAVA` 环境变量覆盖）。
 
-The MSI installs into `%LOCALAPPDATA%\Programs\Husi` for the current user without elevation, creates Start Menu and desktop shortcuts, and registers configured URL schemes. To choose another directory, run `msiexec /i <package>.msi INSTALLFOLDER="C:\path\to\Husi"` (add `/qn` for a silent install).
+MSI 以当前用户身份免提权安装到 `%LOCALAPPDATA%\Programs\Husi`，创建开始菜单与桌面快捷方式，并注册已配置的 URL Scheme。如需自定义安装目录，执行 `msiexec /i <package>.msi INSTALLFOLDER="C:\path\to\Husi"`（静默安装加 `/qn`）。
 
 > [!NOTE]
-> **Migrating from NSIS:** Uninstall the old NSIS installation before installing the MSI. The MSI does not migrate its uninstall entry or take ownership of its files. User configuration remains in the application data directory.
+> **从 NSIS 迁移：** 安装 MSI 前请先卸载旧的 NSIS 版本。MSI 不会迁移旧卸载项，也不接管其文件。用户配置仍保留在应用数据目录中。
 
-The Windows launcher runs unprivileged; TUN requires the `husi-core` daemon installed as a Windows service (via Settings, or `husi-core service install` from an elevated terminal). The MSI does not install or remove the service; without it, the UI falls back to an unprivileged session host.
+Windows 启动器以非特权身份运行；TUN 需要将 `husi-core` 守护进程安装为 Windows 服务（通过设置界面，或在管理员终端中执行 `husi-core service install`）。MSI 不会安装或移除该服务；没有服务时，界面会退化为非特权会话宿主。
 
-| What | Where | Installed by |
+| 内容 | 位置 | 安装方式 |
 |---|---|---|
-| UI (launcher, jar, and bundled core) | `%LOCALAPPDATA%\Programs\Husi` | the MSI, per user, no elevation |
-| Daemon (core the service runs) | `%ProgramFiles%\husi` | `husi-core service install`, elevated |
-| Daemon state (snapshots, ownership) | `%ProgramData%\husi` | the daemon itself |
+| 界面（启动器、jar 与内置核心） | `%LOCALAPPDATA%\Programs\Husi` | 由 MSI 安装，按用户安装，无需提权 |
+| 守护进程（服务运行的核心） | `%ProgramFiles%\husi` | `husi-core service install`，需提权 |
+| 守护进程状态（快照、所有权） | `%ProgramData%\husi` | 由守护进程自身管理 |
 
-If the service is no longer needed, run `husi-core service uninstall` from an elevated terminal before uninstalling the app (add `--purge` to remove `%ProgramData%\husi` too). After an MSI upgrade, update the existing service from Settings to deploy the new core.
+如不再需要该服务，请在卸载应用前于管理员终端中执行 `husi-core service uninstall`（加 `--purge` 可一并移除 `%ProgramData%\husi`）。MSI 升级后，请从设置中更新已有服务，以部署新的核心。
 
-Official Windows payloads are Authenticode-signed with a self-signed certificate; see [release/windows/README.md](./release/windows/README.md) for fingerprints and verification instructions.
+官方 Windows 发行包使用自签名证书进行了 Authenticode 签名；指纹与校验方法见 [release/windows/README.md](./release/windows/README.md)。
 
-#### CLI Usage
+#### 命令行用法
 
 ```shell
 $ com.fr.husi --help
-Usage: com.fr.husi [<options>] [<deep-link>]...
+用法：com.fr.husi [<选项>] [<深度链接>]...
 
-Options:
-  -d, --dir=<path>       Data directory
-  -l, --log-level=<int>  Log level override (0-6)
-  -m, --many             Ignore exist instance
-  -b, --background       Start without opening the main window
-  -h, --help             Show this message and exit
+选项：
+  -d, --dir=<路径>       数据目录
+  -l, --log-level=<int>  日志级别覆盖（0-6）
+  -m, --many             忽略已存在的实例
+  -b, --background       启动时不打开主窗口
+  -h, --help             显示此消息并退出
 
-Arguments:
-  <deep-link>  Deep links
+参数：
+  <深度链接>  深度链接
 ```
 
-`<deep-link>` accepts URLs to import (see [Subscription Import Link](./docs/subscription-link.md)).
+`<深度链接>` 支持导入订阅的 URL（见 [订阅导入链接](./docs/subscription-link.md)）。
 
-### 🌐 Web Dashboard
+### 🌐 Web 仪表盘
 
-The Web Dashboard (Wasm) supports both the sing-box API and the Clash API (including [reF1nd/sing-box](https://github.com/reF1nd/sing-box) and [vernesong/mihomo](https://github.com/vernesong/mihomo) Smart extensions).
+Web 仪表盘（Wasm）同时支持 sing-box API 与 Clash API（包括 [reF1nd/sing-box](https://github.com/reF1nd/sing-box) 与 [vernesong/mihomo](https://github.com/vernesong/mihomo) 的 Smart 扩展）。
 
-Application diagnostics are written to the browser console: filter for `[husi` and enable **Verbose** to see request timing and subscription state changes.
+应用诊断信息会输出到浏览器控制台：过滤 `[husi` 关键字，并开启 **Verbose** 级别，即可查看请求耗时与订阅状态变化。
 
-Because development moves rapidly, using the online hosted version is recommended. Due to the [Firefox LAN access bug for WebSocket](https://bugzilla.mozilla.org/show_bug.cgi?id=2081728), Firefox users should use the downloaded version instead.
+由于开发迭代较快，推荐使用在线托管版本。受 [Firefox WebSocket 局域网访问缺陷](https://bugzilla.mozilla.org/show_bug.cgi?id=2081728) 影响，Firefox 用户请改用下载版本。
 
-#### Core configuration
+#### 核心配置
 
 ##### `sing-box`
 
-[sing-box API service](https://sing-box.sagernet.org/configuration/service/api/):
+[sing-box API 服务](https://sing-box.sagernet.org/configuration/service/api/)：
 
-**Online**
+**在线模式**
 
 ```json
 {
@@ -120,7 +120,7 @@ Because development moves rapidly, using the online hosted version is recommende
 }
 ```
 
-**Download**
+**下载模式**
 
 ```json
 {
@@ -136,9 +136,9 @@ Because development moves rapidly, using the online hosted version is recommende
 }
 ```
 
-[sing-box experimental Clash API](https://sing-box.sagernet.org/configuration/experimental/clash-api/):
+[sing-box 实验性 Clash API](https://sing-box.sagernet.org/configuration/experimental/clash-api/)：
 
-**Online**
+**在线模式**
 
 ```json
 {
@@ -154,7 +154,7 @@ Because development moves rapidly, using the online hosted version is recommende
 }
 ```
 
-**External**
+**外部模式**
 
 ```json
 {
@@ -169,51 +169,47 @@ Because development moves rapidly, using the online hosted version is recommende
 
 ##### `mihomo`
 
-**Download**
+**下载模式**
 
 ```yaml
 external-ui: ui
 external-ui-url: "https://github.com/xchacha20-poly1305/husi/archive/refs/heads/gh-pages.zip"
 ```
 
-## 📚 Documentation
+## 📚 文档
 
-* [End-user Wiki](https://github.com/xchacha20-poly1305/husi/wiki)
-* [Daemon Host (`husi-core run` & `daemon.json`)](./docs/daemon.md)
-* [Configuration Screen Hotkeys](./docs/hotkeys.md)
-* [Custom plugin](./docs/custom-plugin.md)
-* [Android Native Plugin Specification](./docs/android-plugin.md)
-* [Subscription Import Link (`husi://subscription`)](./docs/subscription-link.md)
+* [用户文档（Wiki）](https://github.com/xchacha20-poly1305/husi/wiki)
+* [守护进程宿主（`husi-core run` 与 `daemon.json`）](./docs/daemon.md)
+* [配置界面快捷键](./docs/hotkeys.md)
+* [自定义插件](./docs/custom-plugin.md)
+* [Android 原生插件规范](./docs/android-plugin.md)
+* [订阅导入链接（`husi://subscription`）](./docs/subscription-link.md)
 
-## 🛠️ Contributing & Building
+## 🛠️ 参与与构建
 
-* [Contributing Guide](./CONTRIBUTING.md) — ways to contribute, development setup, common commands, and architecture notes
-* [Build & Packaging Guide](./docs/build.md) — reproducible compilation, cross-compilation, native packaging, and signing
-* [Code Style Guide](./docs/code-style.md) — Go, Kotlin, and cross-platform path conventions
+* [贡献指南](./CONTRIBUTING.md) —— 参与方式、开发环境搭建、常用命令与架构说明
+* [构建与打包指南](./docs/build.md) —— 可复现编译、交叉编译、原生打包与签名
+* [代码风格指南](./docs/code-style.md) —— Go、Kotlin 与跨平台路径规范
 
-### 📚 Localization
+### 📚 本地化
 
-Is Husi not in your language, or is a translation incorrect or incomplete? Help translate on [Weblate](https://hosted.weblate.org/engage/husi/).
+Husi 缺少你的语言，或翻译有误、不完整？欢迎在 [Weblate](https://hosted.weblate.org/engage/husi/) 上协助翻译。
 
-[![Translation status](https://hosted.weblate.org/widgets/husi/-/horizontal-auto.svg)](https://hosted.weblate.org/engage/husi/)
+[![翻译进度](https://hosted.weblate.org/widgets/husi/-/horizontal-auto.svg)](https://hosted.weblate.org/engage/husi/)
 
-## 📖 License
+## 📖 许可证
 
-[GPL-3.0 or later](./LICENSE)
+[GPL-3.0 或更高版本](./LICENSE)
 
-## 🌐 GeoIP data
+## 🌐 GeoIP 数据
 
-Husi can generate and use GeoIP rule-set assets derived from MaxMind GeoLite2 data. GeoLite2 data is
-created by MaxMind and is subject to the
-[GeoLite2 End User License Agreement](https://www.maxmind.com/en/geolite/eula) and related attribution
-and update requirements.
+Husi 可生成并使用源自 MaxMind GeoLite2 数据的 GeoIP 规则集资源。GeoLite2 数据由 MaxMind 创建，受
+[GeoLite2 最终用户许可协议](https://www.maxmind.com/en/geolite/eula) 及相关署名与更新要求约束。
 
-Third-party mirrors or re-published GeoLite2 database files do not grant additional rights beyond
-MaxMind's terms. If you build, redistribute, or use Husi with generated GeoIP assets, you are
-responsible for ensuring that your use and redistribution of those assets complies with the
-applicable MaxMind license terms.
+第三方镜像或重新发布的 GeoLite2 数据库文件不会赋予超出 MaxMind 条款的额外权利。如果你构建、再分发
+或使用带 GeoIP 资源的 Husi，请自行确保对这些资源使用与再分发的方式符合适用的 MaxMind 许可条款。
 
-## 🤝 Acknowledgements
+## 🤝 致谢
 
 * [SagerNet/sing-box](https://github.com/SagerNet/sing-box)
 * [shadowsocks/shadowsocks-android](https://github.com/shadowsocks/shadowsocks-android)
@@ -229,8 +225,8 @@ applicable MaxMind license terms.
 * [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard)
 * [RikkaApps/RikkaX](https://github.com/RikkaApps/RikkaX)
 
-Developing
+开发支持
 
 * [![](https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg)](https://www.jetbrains.com)
 
-  JetBrains' powerful IDE.
+  JetBrains 强大的 IDE。
