@@ -66,7 +66,7 @@ import com.fr.husi.resources.error_title
 import com.fr.husi.resources.ok
 import com.fr.husi.resources.rule_set_match
 import com.fr.husi.resources.start
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import com.fr.husi.ui.getStringOrRes
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter

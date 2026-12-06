@@ -1,8 +1,5 @@
-@file:OptIn(ExperimentalComposeUiApi::class)
-
 package com.fr.husi
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.fr.husi.di.browserPlatformModule
 import com.fr.husi.di.remoteApplicationModule
@@ -11,19 +8,23 @@ import org.koin.compose.KoinApplication
 import org.koin.dsl.koinConfiguration
 
 fun main() {
-    ComposeViewport {
+    ComposeViewport(
+        configure = {
+            enableBrowserWindowInsets = true
+        },
+    ) {
         KoinApplication(
             configuration = koinConfiguration(
                 declaration = {
                     modules(
                         browserPlatformModule,
-                        remoteApplicationModule
+                        remoteApplicationModule,
                     )
-                }
+                },
             ),
             content = {
                 WebApp()
-            }
+            },
         )
     }
 }

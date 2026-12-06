@@ -58,6 +58,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import com.fr.husi.compose.BoxedVerticalScrollbar
 import com.fr.husi.compose.CapsuleTopBar
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.compose.SagerFabClearance
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.TextButton

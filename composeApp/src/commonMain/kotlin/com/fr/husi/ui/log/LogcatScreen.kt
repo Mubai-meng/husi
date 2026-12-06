@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,13 +29,13 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,9 +61,10 @@ import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.ansiEscape
 import com.fr.husi.compose.fadingEdge
 import com.fr.husi.compose.material3.Icon
-import com.fr.husi.compose.material3.RadioButton
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.compose.setPlainText
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.resources.Res
@@ -86,9 +85,10 @@ import com.fr.husi.resources.resume
 import com.fr.husi.resources.scroll_to_bottom
 import com.fr.husi.resources.search
 import com.fr.husi.resources.share
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
+import io.github.xchacha20_poly1305.libghostty.compose.GhosttyDialogs
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -117,19 +117,14 @@ fun <Level> LogcatContent(
     val snackbar = LocalSnackbarEmitter.current
     val listState = rememberLazyListState()
     var autoScroll by remember { mutableStateOf(true) }
-    val isAtBottom by remember {
-        derivedStateOf {
-            !listState.canScrollForward
-        }
-    }
 
     var expandMenu by remember { mutableStateOf(false) }
     var showBottomSheet by remember { mutableStateOf(false) }
 
     val terminalSession = if (terminalMode) rememberLogcatTerminalSession() else null
     val terminalState = rememberLogcatTerminalState()
-    val queryLowerCase by remember {
-        derivedStateOf { uiState.searchQuery?.lowercase() }
+    val queryLowerCase = remember(uiState.searchQuery) {
+        uiState.searchQuery?.lowercase()
     }
     LaunchedEffect(listState) {
         var wasScrolling = false
@@ -138,7 +133,7 @@ fun <Level> LogcatContent(
                 if (isScrolling) {
                     wasScrolling = true
                 } else if (wasScrolling) {
-                    autoScroll = isAtBottom
+                    autoScroll = !listState.canScrollForward
                     wasScrolling = false
                 }
             }
@@ -163,7 +158,7 @@ fun <Level> LogcatContent(
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val hazeState = rememberHazeState()
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val searchBarState = rememberSearchBarState()
     val searchInputField: @Composable () -> Unit = {
         CapsuleSearchInputField(
@@ -194,6 +189,7 @@ fun <Level> LogcatContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             Column {
                 CapsuleSearchTopBar(
@@ -281,22 +277,15 @@ fun <Level> LogcatContent(
                                         shapes = MenuDefaults.groupShape(2, 3),
                                     ) {
                                         val levels = levels
-                                        for ((index, level) in levels.withIndex()) {
-                                            DropdownMenuItem(
-                                                text = { Text(levelLabel(level)) },
+                                        for ([index, level] in levels.withIndex()) {
+                                            SelectableDropdownMenuItem(
+                                                selected = uiState.logLevel == level,
                                                 onClick = {
                                                     onSetLogLevel(level)
                                                     expandMenu = false
                                                 },
-                                                trailingIcon = {
-                                                    RadioButton(
-                                                        selected = uiState.logLevel == level,
-                                                        onClick = null,
-                                                    )
-                                                },
-                                                shape =
-                                                    MenuDefaults.itemShape(index, levels.size)
-                                                        .shape,
+                                                text = { Text(levelLabel(level)) },
+                                                shapes = MenuDefaults.itemShape(index, levels.size),
                                             )
                                         }
                                     }
@@ -415,6 +404,10 @@ fun <Level> LogcatContent(
                 shareAction()
             }
         }
+
+    if (terminalSession != null) {
+        GhosttyDialogs(terminalState)
+    }
 }
 
 @Composable

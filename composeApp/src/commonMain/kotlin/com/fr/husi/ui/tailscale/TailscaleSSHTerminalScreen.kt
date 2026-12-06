@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,21 +11,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,23 +45,33 @@ import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.ktx.blankAsNull
+import com.fr.husi.ktx.showAndDismissOld
+import com.fr.husi.platform.PlatformInfo
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.add
 import com.fr.husi.resources.arrow_back
 import com.fr.husi.resources.back
 import com.fr.husi.resources.close
+import com.fr.husi.resources.copy_success
 import com.fr.husi.resources.more
 import com.fr.husi.resources.more_vert
 import com.fr.husi.resources.tailscale_ssh_close_session
 import com.fr.husi.resources.tailscale_ssh_connecting
 import com.fr.husi.resources.tailscale_ssh_new_session
 import com.fr.husi.resources.tailscale_ssh_sessions
+import com.fr.husi.resources.terminal_copied_by_program
 import com.fr.husi.tailscale.TailscaleSSHPhase
 import com.fr.husi.tailscale.TailscaleSSHSessionView
 import com.fr.husi.ui.terminal.TerminalPane
+import com.fr.husi.ui.terminal.TerminalPasteConfirmationDialog
+import io.github.xchacha20_poly1305.libghostty.compose.GhosttyCopySource
 import io.github.xchacha20_poly1305.libghostty.compose.GhosttyDialogs
 import io.github.xchacha20_poly1305.libghostty.compose.GhosttyTerminalState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -77,18 +89,25 @@ fun TailscaleSSHTerminalContent(
     val terminalState = remember {
         GhosttyTerminalState().apply {
             linkHoverUnderlineEnabled = true
+            copyOnSelectEnabled = !PlatformInfo.isAndroid
         }
     }
     var isOverflowMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var copySnackbarJob by remember { mutableStateOf<Job?>(null) }
+    val copiedMessage = stringResource(Res.string.copy_success)
+    val programCopiedMessage = stringResource(Res.string.terminal_copied_by_program)
 
     LaunchedEffect(sessions.isEmpty()) {
         if (sessions.isEmpty()) onClose()
     }
 
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val hazeState = rememberHazeState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             CapsuleTopBar(
                 hazeState = hazeState,
@@ -140,11 +159,39 @@ fun TailscaleSSHTerminalContent(
             // padding so the rows behind them show through.
             modifier = Modifier.fillMaxSize().consumeWindowInsets(innerPadding).imePadding(),
             contentPadding = innerPadding,
-            overlay = { SessionStatus(activeSession) },
+            onCopied = { _, source ->
+                val message = when (source) {
+                    GhosttyCopySource.PROGRAM -> programCopiedMessage
+                    GhosttyCopySource.SELECTION,
+                    GhosttyCopySource.COPY_ON_SELECT,
+                    GhosttyCopySource.LINK -> copiedMessage
+                }
+                copySnackbarJob?.cancel()
+                copySnackbarJob = scope.launch {
+                    snackbarHostState.showAndDismissOld(
+                        message = message,
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Short,
+                    )
+                }
+            },
+            overlay = {
+                SessionStatus(activeSession)
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            },
         )
     }
 
-    GhosttyDialogs(terminalState)
+    GhosttyDialogs(terminalState) { text, confirm, dismiss ->
+        TerminalPasteConfirmationDialog(
+            text = text,
+            onConfirm = confirm,
+            onDismiss = dismiss,
+        )
+    }
 }
 
 @Composable
@@ -196,19 +243,14 @@ private fun SessionMenu(
             ) {
                 DropdownMenuSectionHeader(stringResource(Res.string.tailscale_ssh_sessions))
                 sessions.forEachIndexed { index, session ->
-                    DropdownMenuItem(
-                        text = { Text(sessionTitle(session)) },
+                    SelectableDropdownMenuItem(
+                        selected = session.id == activeSession?.id,
                         onClick = {
                             onDismissRequest()
                             onSelectSession(session.id)
                         },
-                        trailingIcon = {
-                            RadioButton(
-                                selected = session.id == activeSession?.id,
-                                onClick = null,
-                            )
-                        },
-                        shape = MenuDefaults.itemShape(index, sessions.size).shape,
+                        text = { Text(sessionTitle(session)) },
+                        shapes = MenuDefaults.itemShape(index, sessions.size),
                     )
                 }
             }

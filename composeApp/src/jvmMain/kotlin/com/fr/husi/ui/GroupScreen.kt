@@ -54,6 +54,7 @@ import com.ernestoyaquello.dragdropswipelazycolumn.config.DraggableSwipeableItem
 import com.ernestoyaquello.dragdropswipelazycolumn.state.rememberDragDropSwipeLazyColumnState
 import com.fr.husi.GroupType
 import com.fr.husi.compose.BoxedVerticalScrollbar
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.compose.QRCodeDialog
 import com.fr.husi.compose.SheetActionRow
 import com.fr.husi.compose.SheetSectionTitle
@@ -306,7 +307,7 @@ fun GroupScreen(
         text = { Text(stringResource(Res.string.update_all_subscription)) },
     )
 
-    qrDialogData?.let { (url, name) ->
+    qrDialogData?.let { [url, name] ->
         QRCodeDialog(
             url = url,
             name = name,

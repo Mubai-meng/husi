@@ -1,13 +1,11 @@
 package com.fr.husi.ui.settings
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,6 +23,8 @@ import com.fr.husi.compose.ProvidePreferenceLocals
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.fadingEdge
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
 import com.fr.husi.resources.Res
@@ -45,13 +45,14 @@ internal fun SettingsPage(
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val hazeState = rememberHazeState()
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val listState = rememberLazyListState()
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             CapsuleTopBar(
                 hazeState = hazeState,

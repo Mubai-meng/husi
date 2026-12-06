@@ -26,7 +26,7 @@ import com.fr.husi.tailscale.TaildropSendManager
 import com.fr.husi.tailscale.TaildropSource
 import com.fr.husi.tailscale.TailscaleStatusRepository
 import com.fr.husi.tailscale.taildropDropTarget
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.compose.rememberFileSaverLauncher

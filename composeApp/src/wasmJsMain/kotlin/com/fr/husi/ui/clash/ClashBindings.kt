@@ -13,7 +13,7 @@ import com.fr.husi.resources.clash_smart_flush_config_success
 import com.fr.husi.resources.clash_smart_flush_success
 import com.fr.husi.resources.clash_smart_upgrade_lgbm_success
 import com.fr.husi.ui.LocalNavigator
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject

@@ -13,7 +13,7 @@ import com.fr.husi.ui.LocalNavigator
 import com.fr.husi.ui.log.LogcatScreen
 import com.fr.husi.ui.MainScreenScope
 import com.fr.husi.ui.MainViewModel
-import com.fr.husi.ui.SnackbarEmitter
+import com.fr.husi.compose.SnackbarEmitter
 import com.fr.husi.ui.NavRoutes
 import com.fr.husi.ui.PluginScreen
 import com.fr.husi.ui.ProfilePickerController

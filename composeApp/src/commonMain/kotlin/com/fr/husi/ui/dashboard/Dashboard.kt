@@ -6,23 +6,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
@@ -54,13 +56,14 @@ import com.fr.husi.compose.DropdownMenuSectionHeader
 import com.fr.husi.compose.SagerFabClearance
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.TextButton
-import com.fr.husi.compose.material3.Checkbox
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.PrimaryTabRow
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Tab
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.paddingHorizontal
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.active
 import com.fr.husi.resources.ascending
@@ -109,7 +112,7 @@ import com.fr.husi.resources.switch_search_mode
 import com.fr.husi.resources.traffic_connections
 import com.fr.husi.resources.traffic_status
 import com.fr.husi.resources.warning_amber
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import com.fr.husi.ui.openconnect.OpenConnectAuthActions
 import com.fr.husi.ui.openvpn.OpenVPNAuthActions
@@ -229,7 +232,7 @@ internal fun DashboardContent(
             },
         )
     }
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
 
     LaunchedEffect(currentPage) {
         if (currentPage != DashboardPage.Stats) {
@@ -282,6 +285,7 @@ internal fun DashboardContent(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             CapsuleHeader(
                 hazeState = hazeState,
@@ -335,7 +339,7 @@ internal fun DashboardContent(
                                                 shapes = MenuDefaults.groupShape(1, 4),
                                             ) {
                                                 DropdownMenuSectionHeader(stringResource(Res.string.sort))
-                                                DropdownMenuItem(
+                                                SelectableDropdownMenuItem(
                                                     selected = !uiState.isDescending,
                                                     onClick = {
                                                         dashboardViewModel.setSortDescending(false)
@@ -344,7 +348,7 @@ internal fun DashboardContent(
                                                     text = { Text(stringResource(Res.string.ascending)) },
                                                     shapes = MenuDefaults.itemShape(0, 2),
                                                 )
-                                                DropdownMenuItem(
+                                                SelectableDropdownMenuItem(
                                                     selected = uiState.isDescending,
                                                     onClick = {
                                                         dashboardViewModel.setSortDescending(true)
@@ -362,7 +366,7 @@ internal fun DashboardContent(
                                             ) {
                                                 DropdownMenuSectionHeader(stringResource(Res.string.sort_mode))
                                                 val sortModes = TrafficSortMode.values
-                                                for ((i, sortMode) in sortModes.withIndex()) {
+                                                for ([i, sortMode] in sortModes.withIndex()) {
                                                     val text = when (sortMode) {
                                                         TrafficSortMode.START -> Res.string.by_time
                                                         TrafficSortMode.INBOUND -> Res.string.by_inbound
@@ -375,10 +379,10 @@ internal fun DashboardContent(
                                                         TrafficSortMode.MATCHED_RULE -> Res.string.by_matched_rule
                                                         else -> throw IllegalArgumentException("$sortMode impossible")
                                                     }
-                                                    DropdownMenuItem(
+                                                    CheckableDropdownMenuItem(
                                                         checked = sortMode == uiState.sortMode,
                                                         onCheckedChange = {
-                                                            if (!it) return@DropdownMenuItem
+                                                            if (!it) return@CheckableDropdownMenuItem
                                                             isOverflowMenuExpanded = false
                                                             dashboardViewModel.setSortMode(sortMode)
                                                         },
@@ -397,31 +401,17 @@ internal fun DashboardContent(
                                                 shapes = MenuDefaults.groupShape(3, 4),
                                             ) {
                                                 DropdownMenuSectionHeader(stringResource(Res.string.connection_status))
-                                                DropdownMenuItem(
+                                                CheckableDropdownMenuItem(
+                                                    checked = uiState.showActivate,
+                                                    onCheckedChange = dashboardViewModel::setQueryActivate,
                                                     text = { Text(stringResource(Res.string.active)) },
-                                                    onClick = {
-                                                        dashboardViewModel.setQueryActivate(!uiState.showActivate)
-                                                    },
-                                                    leadingIcon = {
-                                                        Checkbox(
-                                                            checked = uiState.showActivate,
-                                                            onCheckedChange = null,
-                                                        )
-                                                    },
-                                                    shape = MenuDefaults.itemShape(0, 2).shape,
+                                                    shapes = MenuDefaults.itemShape(0, 2),
                                                 )
-                                                DropdownMenuItem(
+                                                CheckableDropdownMenuItem(
+                                                    checked = uiState.showClosed,
+                                                    onCheckedChange = dashboardViewModel::setQueryClosed,
                                                     text = { Text(stringResource(Res.string.connection_status_closed)) },
-                                                    onClick = {
-                                                        dashboardViewModel.setQueryClosed(!uiState.showClosed)
-                                                    },
-                                                    leadingIcon = {
-                                                        Checkbox(
-                                                            checked = uiState.showClosed,
-                                                            onCheckedChange = null,
-                                                        )
-                                                    },
-                                                    shape = MenuDefaults.itemShape(1, 2).shape,
+                                                    shapes = MenuDefaults.itemShape(1, 2),
                                                 )
                                             }
                                         }
@@ -504,7 +494,7 @@ internal fun DashboardContent(
                             selectedTabIndex = pagerState.currentPage,
                             containerColor = Color.Transparent,
                         ) {
-                            for ((index, tab) in DashboardPage.entries.withIndex()) {
+                            for ([index, tab] in DashboardPage.entries.withIndex()) {
                                 Tab(
                                     text = {
                                         Text(
@@ -602,6 +592,7 @@ internal fun DashboardContent(
     ExpandedFullScreenSearchBar(
         state = searchBarState,
         inputField = searchInputField,
+        windowInsets = { SearchBarDefaults.fullScreenWindowInsets.union(safeDrawingInsets()) },
     ) {
         DashboardConnectionsScreen(
             uiState = uiState,
@@ -721,14 +712,14 @@ private fun ProxySetOrderMenuItems(
 ) {
     DropdownMenuSectionHeader(stringResource(Res.string.sort_mode))
     val orders = ProxySetOrder.values
-    for ((i, order) in orders.withIndex()) {
+    for ([i, order] in orders.withIndex()) {
         val text = when (order) {
             ProxySetOrder.ORIGIN -> Res.string.group_order_origin
             ProxySetOrder.BY_NAME -> Res.string.group_order_by_name
             ProxySetOrder.BY_DELAY -> Res.string.group_order_by_delay
             else -> continue
         }
-        DropdownMenuItem(
+        SelectableDropdownMenuItem(
             selected = proxySetOrder == order,
             onClick = { onSelect(order) },
             text = { Text(stringResource(text)) },

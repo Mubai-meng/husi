@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,7 +40,10 @@ import com.fr.husi.compose.material3.Card
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.navigationBarsAlwaysInsets
 import com.fr.husi.compose.paddingExceptBottom
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.repository.Repository
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.arrow_back
@@ -57,7 +60,7 @@ import com.fr.husi.resources.network_quality_serial
 import com.fr.husi.resources.network_quality_test
 import com.fr.husi.resources.ok
 import com.fr.husi.resources.start
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.getStringOrRes
 import com.fr.husi.ui.stringOrRes
 import org.jetbrains.compose.resources.stringResource
@@ -75,7 +78,7 @@ internal fun NetworkQualityScreenContent(
 ) {
     val repository = koinInject<Repository>()
     val snackbar = LocalSnackbarEmitter.current
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -96,6 +99,7 @@ internal fun NetworkQualityScreenContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             CapsuleTopBar(
                 hazeState = null,
@@ -205,7 +209,11 @@ internal fun NetworkQualityScreenContent(
                 }
             }
 
-            Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            Spacer(
+                modifier = Modifier.windowInsetsBottomHeight(
+                    WindowInsets.navigationBars.union(navigationBarsAlwaysInsets()),
+                ),
+            )
         }
     }
 

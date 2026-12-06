@@ -80,7 +80,7 @@ import com.fr.husi.resources.protocol
 import com.fr.husi.resources.proxy
 import com.fr.husi.resources.sni
 import com.fr.husi.resources.start
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import com.fr.husi.ui.PreviewContainer
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter

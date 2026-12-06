@@ -40,6 +40,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import com.fr.husi.Key
 import com.fr.husi.compose.BoxedVerticalScrollbar
 import com.fr.husi.compose.IconMaskColors
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.compose.MaskedIcon
 import com.fr.husi.compose.ProvidePreferenceLocals
 import com.fr.husi.compose.SimpleIconButton
@@ -49,18 +50,17 @@ import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.platformCombinedClickable
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
-import com.fr.husi.database.DataStore
 import com.fr.husi.fmt.PluginEntry
 import com.fr.husi.ktx.restartApplication
 import com.fr.husi.platform.PlatformInfo
 import com.fr.husi.resources.Res
+import com.fr.husi.resources.apply
 import com.fr.husi.resources.arrow_back
 import com.fr.husi.resources.back
 import com.fr.husi.resources.download
 import com.fr.husi.resources.need_restart
 import com.fr.husi.resources.nfc
 import com.fr.husi.resources.no_plugin_found
-import com.fr.husi.resources.ok
 import com.fr.husi.resources.plugin
 import com.fr.husi.resources.plugin_not_installed
 import com.fr.husi.resources.plugin_not_installed_summary
@@ -95,7 +95,7 @@ fun PluginScreen(
     fun needRestart() {
         snackbar.show(
             StringOrRes.Res(Res.string.need_restart),
-            StringOrRes.Res(Res.string.ok),
+            StringOrRes.Res(Res.string.apply),
         ) { result ->
             if (result == SnackbarResult.ActionPerformed) {
                 restartApplication()

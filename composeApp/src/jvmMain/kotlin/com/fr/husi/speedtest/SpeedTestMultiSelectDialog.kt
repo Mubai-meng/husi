@@ -135,7 +135,7 @@ fun SpeedTestMultiSelectDialog(
                             .heightIn(max = 360.dp)
                             .fillMaxWidth(),
                     ) {
-                        items(list, key = { it.first }) { (id, name) ->
+                        items(list, key = { it.first }) { [id, name] ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier

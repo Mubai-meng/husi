@@ -466,7 +466,7 @@ object SpeedTestManager {
                 //  2. 不调 GroupManager.rearrange，userOrder 留空洞，
                 //     卡片顺序与拖拽排序后续会错位。
                 // 按 groupId 聚合，每组只做一次 count+rearrange。
-                for ((groupId, ids) in removable.groupBy(
+                for ([groupId, ids] in removable.groupBy(
                     { it.entity.groupId },
                     { it.entity.proxyId },
                 )) {

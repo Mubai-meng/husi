@@ -3,6 +3,7 @@ package com.fr.husi.ui.tailscale
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import com.fr.husi.compose.IconMaskColors
+import com.fr.husi.compose.IconMaskShapes
 import com.fr.husi.compose.MaskedIcon
 import com.fr.husi.compose.Preference
 import com.fr.husi.compose.PreferenceCategory
@@ -27,8 +28,10 @@ import com.fr.husi.resources.tailscale_exit_node
 import com.fr.husi.resources.tailscale_expired
 import com.fr.husi.resources.tailscale_open_auth_url_qr_code
 import com.fr.husi.resources.tailscale_peers
+import com.fr.husi.resources.tailscale_reauthenticate
 import com.fr.husi.resources.tailscale_this_device
 import com.fr.husi.resources.tailscale_unread_count
+import com.fr.husi.resources.vpn_key
 import com.fr.husi.tailscale.TAILSCALE_STATE_NEEDS_LOGIN
 import com.fr.husi.tailscale.TAILSCALE_STATE_RUNNING
 import com.fr.husi.tailscale.TAILSCALE_STATE_STOPPED
@@ -38,11 +41,13 @@ import org.jetbrains.compose.resources.stringResource
 
 internal fun LazyListScope.tailscaleEndpointContent(
     current: TailscaleEndpointState,
+    supportsReauthenticate: Boolean,
     onOpenPeer: (String) -> Unit,
     onOpenExitNode: () -> Unit,
     onOpenInbox: () -> Unit,
     onOpenAuthUrl: () -> Unit,
     onShowQr: () -> Unit,
+    onReauthenticate: () -> Unit,
 ) {
     preferenceGroup(key = "${current.endpointTag}:status") {
         Preference(
@@ -139,6 +144,23 @@ internal fun LazyListScope.tailscaleEndpointContent(
                     )
                 },
                 onClick = onShowQr,
+            )
+        }
+        val canReauthenticate = supportsReauthenticate
+            && current.backendState == TAILSCALE_STATE_NEEDS_LOGIN
+            && current.authUrl.isEmpty()
+            && !current.keyAuth
+        if (canReauthenticate) {
+            Preference(
+                title = { Text(stringResource(Res.string.tailscale_reauthenticate)) },
+                icon = {
+                    MaskedIcon(
+                        resource = Res.drawable.vpn_key,
+                        color = IconMaskColors.IconLavender,
+                        shape = IconMaskShapes.credential(),
+                    )
+                },
+                onClick = onReauthenticate,
             )
         }
     }

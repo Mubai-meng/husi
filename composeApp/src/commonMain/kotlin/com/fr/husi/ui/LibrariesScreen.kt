@@ -1,13 +1,11 @@
 package com.fr.husi.ui
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import dev.chrisbanes.haze.hazeSource
@@ -36,6 +34,8 @@ import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.SimpleTopAppBar
 import com.fr.husi.compose.TextButton
 import com.fr.husi.compose.fadingEdge
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
 import com.fr.husi.ktx.emptyAsNull
@@ -53,7 +53,7 @@ import org.jetbrains.compose.resources.vectorResource
 fun LibrariesScreen(
     onBackPress: () -> Unit,
 ) {
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val hazeState = rememberHazeState()
     val listState = rememberLazyListState()
@@ -66,6 +66,7 @@ fun LibrariesScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             SimpleTopAppBar(
                 hazeState = hazeState,
@@ -103,7 +104,7 @@ fun LibrariesScreen(
                     } else {
                         val url = library.licenses.firstOrNull()?.url
                         if (!url.isNullOrBlank()) {
-                            runCatching { uriHandler.openUri(url) }
+                            val _ = runCatching { uriHandler.openUri(url) }
                         }
                     }
                     true

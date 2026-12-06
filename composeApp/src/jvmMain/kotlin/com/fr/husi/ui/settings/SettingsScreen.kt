@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
@@ -23,10 +24,8 @@ import com.fr.husi.compose.fadingEdge
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.preferenceGroup
 import com.fr.husi.compose.SagerFabClearance
-import com.fr.husi.compose.plus
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
-import com.fr.husi.database.DataStore
 import com.fr.husi.platform.PlatformInfo
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.app_update_settings
@@ -81,8 +80,7 @@ fun SettingsScreen(
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
         ProvidePreferenceLocals {
-            val contentPadding = innerPadding.withNavigation() +
-                PaddingValues(bottom = SagerFabClearance)
+            val contentPadding = innerPadding.withNavigation() + PaddingValues(bottom = SagerFabClearance)
             Row(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,

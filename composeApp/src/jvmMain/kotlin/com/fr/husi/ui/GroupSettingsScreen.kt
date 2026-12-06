@@ -30,6 +30,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import com.fr.husi.GroupOrder
 import com.fr.husi.GroupType
 import com.fr.husi.SubscriptionType
+import com.fr.husi.compose.AgeIdentitiesTextField
 import com.fr.husi.compose.BackHandler
 import com.fr.husi.compose.BoxedVerticalScrollbar
 import com.fr.husi.compose.CapsuleTopBar
@@ -45,7 +46,6 @@ import com.fr.husi.compose.SwitchPreference
 import com.fr.husi.compose.TextButton
 import com.fr.husi.compose.TextFieldPreference
 import com.fr.husi.compose.UIntegerTextField
-import com.fr.husi.compose.ValidatedTextField
 import com.fr.husi.compose.fadingEdge
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Text
@@ -58,7 +58,6 @@ import com.fr.husi.ktx.intListN
 import com.fr.husi.net.isValidAgeIdentityInput
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.age_identity
-import com.fr.husi.resources.age_identity_invalid
 import com.fr.husi.resources.apply
 import com.fr.husi.resources.auto_update
 import com.fr.husi.resources.auto_update_delay
@@ -446,10 +445,7 @@ private fun LazyListScope.groupSettings(
                     },
                     summary = { Text(contentOrUnset(uiState.subscriptionAgeIdentity)) },
                     textField = { state, onOk ->
-                        val invalidIdentity = stringResource(Res.string.age_identity_invalid)
-                        ValidatedTextField(state, onOk, singleLine = false, maxLine = 8) { text ->
-                            invalidIdentity.takeUnless { isValidAgeIdentityInput(text) }
-                        }
+                        AgeIdentitiesTextField(state = state, onOk = onOk, maxLines = 8)
                     },
                 )
             }

@@ -50,7 +50,7 @@ import com.fr.husi.resources.back
 import com.fr.husi.resources.cancel
 import com.fr.husi.resources.ok
 import com.fr.husi.resources.warning
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
 import org.jetbrains.compose.resources.stringResource

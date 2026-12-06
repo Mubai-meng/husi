@@ -1,19 +1,22 @@
 package com.fr.husi.repository
 
+import com.fr.husi.core.CoreClient
 import com.fr.husi.platform.Platform
 import com.fr.husi.platform.PlatformInfo
 
 internal interface SystemProxyBackend {
     val needsCleanup: Boolean get() = false
 
-    fun enable(host: String, port: Int)
-    fun disable()
+    suspend fun enable(host: String, port: Int)
+    suspend fun disable()
 }
 
-internal fun platformSystemProxyBackend(): SystemProxyBackend {
+internal fun platformSystemProxyBackend(
+    daemonClient: () -> CoreClient? = { null },
+): SystemProxyBackend {
     return when (PlatformInfo.platform) {
         Platform.Linux -> LinuxSystemProxyBackend()
-        Platform.MacOs -> MacOsSystemProxyBackend()
+        Platform.MacOs -> MacOsSystemProxyBackend(daemonClient = daemonClient)
         Platform.Windows -> WindowsSystemProxyBackend
         Platform.Android, Platform.Web -> error("system proxy is not controlled by the desktop host on Android")
     }

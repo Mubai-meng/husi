@@ -26,8 +26,8 @@ import com.fr.husi.resources.auth_verifying
 import com.fr.husi.resources.later
 import com.fr.husi.resources.openconnect_authentication
 import com.fr.husi.ui.AuthDialogWindowSize
-import com.fr.husi.ui.LocalSnackbarEmitter
-import com.fr.husi.ui.SnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
+import com.fr.husi.compose.SnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import com.fr.husi.vpn.OpenConnectBrowserResultState
 import com.fr.husi.vpn.buildResult

@@ -52,9 +52,9 @@ import com.fr.husi.resources.Res
 import com.fr.husi.resources.cancel
 import com.fr.husi.resources.close
 import com.fr.husi.resources.search
-import com.fr.husi.ui.LocalSnackbarEmitter
-import com.fr.husi.ui.SnackbarEmitter
-import com.fr.husi.ui.SnackbarEmitterEffect
+import com.fr.husi.compose.LocalSnackbarEmitter
+import com.fr.husi.compose.SnackbarEmitter
+import com.fr.husi.compose.SnackbarEmitterEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

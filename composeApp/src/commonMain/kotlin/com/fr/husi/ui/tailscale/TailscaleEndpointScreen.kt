@@ -11,7 +11,7 @@ import com.fr.husi.compose.QRCodeDialog
 import com.fr.husi.resources.Res
 import com.fr.husi.resources.tailscale
 import com.fr.husi.tailscale.TailscaleEndpointState
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import org.jetbrains.compose.resources.stringResource
 
@@ -19,10 +19,12 @@ import org.jetbrains.compose.resources.stringResource
 fun TailscaleEndpointContent(
     endpointTag: String,
     endpoint: TailscaleEndpointState?,
+    supportsReauthenticate: Boolean,
     onBackPress: () -> Unit,
     onOpenPeer: (String) -> Unit,
     onOpenExitNode: () -> Unit,
     onOpenInbox: () -> Unit,
+    onReauthenticate: () -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
 ) {
@@ -38,11 +40,13 @@ fun TailscaleEndpointContent(
         val current = endpoint ?: return@TailscaleScreenScaffold
         tailscaleEndpointContent(
             current = current,
+            supportsReauthenticate = supportsReauthenticate,
             onOpenPeer = onOpenPeer,
             onOpenExitNode = onOpenExitNode,
             onOpenInbox = onOpenInbox,
             onOpenAuthUrl = { uriHandler.openUri(current.authUrl) },
             onShowQr = { showQr = true },
+            onReauthenticate = onReauthenticate,
         )
     }
 

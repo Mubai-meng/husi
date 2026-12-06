@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,10 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -44,11 +42,14 @@ import com.fr.husi.HUSI_REPOSITORY
 import com.fr.husi.bg.githubLatestReleasePageUrl
 import com.fr.husi.bg.githubReleasesPageUrl
 import com.fr.husi.compose.BoxedVerticalScrollbar
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.compose.platformCombinedClickable
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.SimpleTopAppBar
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.compose.setPlainText
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
@@ -79,6 +80,7 @@ import com.fr.husi.resources.version_x
 import com.fr.husi.utils.AppVersion
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -90,11 +92,12 @@ fun AboutScreenContent(
     onBackPress: () -> Unit,
     onNavigateToLibraries: () -> Unit,
     boxVersion: String? = null,
+    boxVersionIcon: DrawableResource = Res.drawable.sing_box_icon,
     buildEnvironment: String? = null,
     requestIgnoreBatteryOptimizations: (() -> Unit)? = null,
 ) {
     val clipboard = LocalClipboard.current
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbarEmitter.current
@@ -121,6 +124,7 @@ fun AboutScreenContent(
     val hazeState = rememberHazeState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             SimpleTopAppBar(
                 hazeState = hazeState,
@@ -165,7 +169,7 @@ fun AboutScreenContent(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            val isChinese = Locale.current.language == "zh"
+                            val isChinese = LocalLocale.current.language == "zh"
                             CardItem(
                                 icon = {
                                     Icon(
@@ -191,7 +195,7 @@ fun AboutScreenContent(
                                 CardItem(
                                     icon = {
                                         Image(
-                                            painter = painterResource(Res.drawable.sing_box_icon),
+                                            painter = painterResource(boxVersionIcon),
                                             contentDescription = null,
                                             modifier = Modifier.fillMaxSize(),
                                         )

@@ -9,6 +9,7 @@ import com.fr.husi.bg.AppUpdateAutoChecker
 import com.fr.husi.bg.AppUpdateInfo
 import com.fr.husi.bg.BackendState
 import com.fr.husi.bg.DeepLinkDispatcher
+import com.fr.husi.compose.SnackbarEmitter
 import com.fr.husi.database.DataStore
 import com.fr.husi.database.ProxyGroup
 import com.fr.husi.database.SagerDatabase

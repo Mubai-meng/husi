@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -445,7 +444,6 @@ internal fun GroupHolderScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DraggableSwipeableItemScope<ProfileItem>.ProxyCard(
     modifier: Modifier = Modifier,
@@ -469,7 +467,7 @@ private fun DraggableSwipeableItemScope<ProfileItem>.ProxyCard(
     val entity = profile.profile
     val bean = entity.requireBean()
 
-    val (name, address) = when {
+    val [name, address] = when {
         blurAddress && bean.name.isBlank() -> bean.displayAddress().blurAddress() to null
         blurAddress && showAddress -> bean.displayName() to bean.displayAddress().blurAddress()
         showAddress -> bean.displayName() to bean.displayAddress()
@@ -479,7 +477,7 @@ private fun DraggableSwipeableItemScope<ProfileItem>.ProxyCard(
     val hasTraffic = entity.tx + entity.rx > 0L
     // 流量文本与安全校验已在 ViewModel 后台线程预计算（formatBytes 有格式化
     // 开销、isInsecure 有校验开销，组合期逐卡执行会掉帧）。
-    val trafficText = profile.trafficFormatted?.takeIf { hasTraffic }?.let { (tx, rx) ->
+    val trafficText = profile.trafficFormatted?.takeIf { hasTraffic }?.let { [tx, rx] ->
         stringResource(Res.string.traffic, tx, rx)
     }
 
@@ -501,7 +499,7 @@ private fun DraggableSwipeableItemScope<ProfileItem>.ProxyCard(
         else -> null
     }
 
-    val (statusText, statusColor) = when (entity.status) {
+    val [statusText, statusColor] = when (entity.status) {
         in Int.MIN_VALUE..ProxyEntity.STATUS_INITIAL -> {
             trafficText.orEmpty() to MaterialTheme.colorScheme.onSurfaceVariant
         }

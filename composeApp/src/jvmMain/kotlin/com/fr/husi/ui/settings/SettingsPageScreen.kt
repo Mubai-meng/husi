@@ -25,7 +25,7 @@ import com.fr.husi.resources.protocol_settings
 import com.fr.husi.resources.route_options
 import com.fr.husi.resources.speed_test_settings
 import com.fr.husi.resources.system_daemon
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.NavRoutes
 import com.fr.husi.ui.PlatformDaemonSettingsGroup
 import com.fr.husi.ui.StringOrRes

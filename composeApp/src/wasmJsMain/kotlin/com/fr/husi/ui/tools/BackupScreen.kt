@@ -3,7 +3,6 @@ package com.fr.husi.ui.tools
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +55,8 @@ import com.fr.husi.compose.material3.Button
 import com.fr.husi.compose.material3.Checkbox
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Text
+import com.fr.husi.compose.safeDrawingInsets
+import com.fr.husi.compose.scaffoldContentWindowInsets
 import com.fr.husi.compose.theme.HusiScrollbarDefaults
 import com.fr.husi.compose.withNavigation
 import com.fr.husi.ktx.Logs
@@ -95,7 +95,7 @@ import com.fr.husi.resources.web_clash_storage_push_success
 import com.fr.husi.resources.web_clash_storage_push_summary
 import com.fr.husi.resources.web_clash_storage_summary
 import com.fr.husi.ui.LocalNavigator
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import io.github.oikvpqya.compose.fastscroller.rememberScrollbarAdapter
 import io.github.vinceglb.filekit.FileKit
@@ -133,7 +133,7 @@ internal fun BackupScreen(
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbarEmitter.current
-    val windowInsets = WindowInsets.safeDrawing
+    val windowInsets = safeDrawingInsets()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -169,6 +169,7 @@ internal fun BackupScreen(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = scaffoldContentWindowInsets(),
         topBar = {
             CapsuleTopBar(
                 hazeState = hazeState,

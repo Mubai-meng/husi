@@ -30,7 +30,7 @@ import com.fr.husi.ui.LocalNavigator
 import com.fr.husi.ui.MainScreenScope
 import com.fr.husi.ui.RemoteAboutBinding
 import com.fr.husi.ui.RemoteRoute
-import com.fr.husi.ui.SnackbarEmitter
+import com.fr.husi.compose.SnackbarEmitter
 import com.fr.husi.ui.dashboard.DashboardNoticeTracker
 import com.fr.husi.ui.dashboard.DashboardPage
 import com.fr.husi.ui.dashboard.RemoteDashboardBinding

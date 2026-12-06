@@ -15,7 +15,7 @@ import com.fr.husi.compose.collectAsStateWithLifecycle
 import com.fr.husi.core.remote.RemoteControlManager
 import com.fr.husi.database.DataStore
 import com.fr.husi.ktx.readableMessage
-import com.fr.husi.ui.LocalSnackbarEmitter
+import com.fr.husi.compose.LocalSnackbarEmitter
 import com.fr.husi.ui.StringOrRes
 import com.fr.husi.ui.remote.RemoteSessionBanner
 import com.fr.husi.ui.remote.RemoteTargetMenuSection

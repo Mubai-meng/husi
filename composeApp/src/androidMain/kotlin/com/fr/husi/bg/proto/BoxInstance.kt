@@ -1,6 +1,7 @@
 package com.fr.husi.bg.proto
 
 import com.fr.husi.bg.AbstractInstance
+import com.fr.husi.bg.PluginConfig
 import com.fr.husi.bg.buildPluginSpecs
 import com.fr.husi.bg.initPlugins
 import com.fr.husi.database.ProxyEntity
@@ -25,7 +26,7 @@ abstract class BoxInstance(
 
     private var pendingConfigJson: String? = null
 
-    val pluginConfigs = hashMapOf<Int, Pair<Int, String>>()
+    val pluginConfigs = hashMapOf<Int, PluginConfig>()
     private val externalInstances = hashMapOf<Int, AbstractInstance>()
     private var cacheFiles = ArrayList<PlatformFile>()
 
@@ -52,7 +53,7 @@ abstract class BoxInstance(
 
     override fun launch() {
         for ((chain) in metadata.externalIndex) {
-            chain.entries.forEach { (port, _) ->
+            chain.entries.forEach { [port, _] ->
                 if (externalInstances.containsKey(port)) {
                     externalInstances[port]!!.launch()
                 }
@@ -80,7 +81,7 @@ abstract class BoxInstance(
 
     override fun close() {
         for (instance in externalInstances.values) {
-            runCatching {
+            val _ = runCatching {
                 instance.close()
             }
         }

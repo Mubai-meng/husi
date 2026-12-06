@@ -48,7 +48,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -90,6 +89,7 @@ import com.fr.husi.compose.theme.AppTheme
 import com.fr.husi.ktx.Logs
 import com.fr.husi.ktx.forEachTry
 import com.fr.husi.ktx.readableMessage
+import com.fr.husi.ktx.showAndDismissOld
 import com.fr.husi.ktx.toAndroidUri
 import com.fr.husi.permission.AppPermission
 import com.fr.husi.permission.LocalPermissionPlatform
@@ -102,7 +102,6 @@ import com.fr.husi.resources.action_import_file
 import com.fr.husi.resources.close
 import com.fr.husi.resources.flashlight_off
 import com.fr.husi.resources.flashlight_on
-import com.fr.husi.resources.ok
 import com.fr.husi.resources.photo
 import com.fr.husi.resources.profile_import
 import com.fr.husi.resources.question_mark
@@ -248,7 +247,10 @@ private fun ScannerScreen(
             throw e
         } catch (e: Exception) {
             Logs.w("Failed to start the QR scanner camera", e)
-            snackbarHostState.showSnackbar(e.readableMessage)
+            snackbarHostState.showAndDismissOld(
+                message = e.readableMessage,
+                withDismissAction = true,
+            )
         }
     }
 
@@ -264,10 +266,9 @@ private fun ScannerScreen(
                 }
 
                 is ScannerUiEvent.Snakebar -> {
-                    snackbarHostState.showSnackbar(
+                    snackbarHostState.showAndDismissOld(
                         message = repository.getStringOrRes(event.message),
-                        actionLabel = repository.getString(Res.string.ok),
-                        duration = SnackbarDuration.Short,
+                        withDismissAction = true,
                     )
                 }
 
