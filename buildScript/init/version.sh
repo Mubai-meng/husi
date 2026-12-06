@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Each `# renovate:` comment tells Renovate where the value below it comes from;
-# the matching custom manager lives in .github/renovate.json.
+# Each `# renovate:` comment records where the version below it comes from, so
+# the values can be bumped by hand against the upstream source.
 
 # renovate: datasource=golang-version depName=go
 GO_VERSION="1.27.4"
@@ -9,8 +9,8 @@ GO_VERSION="1.27.4"
 NODE_VERSION="26.14.0"
 # renovate: datasource=github-releases depName=rust-lang/rust
 RUST_VERSION="1.100.1"
-# The only JDK in use: CI builds with it (.github/actions/setup-jbr), and its
-# modules are bundled into the Windows JBR packages and the Linux AppImage.
+# The only JDK in use: its modules are bundled into the Windows JBR packages
+# and the Linux AppImage.
 # JAVA_VERSION is the JBR feature version: the host jlink links these jmods,
 # and jlink cannot read jmods newer than itself.
 # renovate: datasource=github-releases depName=JetBrains/JetBrainsRuntime
