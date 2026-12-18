@@ -351,6 +351,8 @@
     <string name="need_restart">Restart APP to apply changes</string>
     <string name="protocol_version">Protocol Version</string>
     <string name="disable_version_fallback">Disable Version Fallback</string>
+    <string name="masque_warp_mode">WARP Mode</string>
+    <string name="masque_warp_mode_summary">Use Cloudflare WARP protocol and HTTP/2 compatibility settings</string>
     <string name="snell_user_key">User Key</string>
     <string name="snell_reuse">Reuse connection</string>
     <string name="snell_mode">Mode</string>
@@ -619,4 +621,25 @@
     <string name="speed_test_unit_connections">%1$d</string>
     <string name="speed_test_unit_seconds">%1$d s</string>
     <string name="speed_test_unit_records">%1$d</string>
+    <string name="ikev2_local_id">Local ID</string>
+    <string name="ikev2_remote_id">Remote ID</string>
+    <string name="ikev2_authentication">Authentication</string>
+    <string name="ikev2_auth_type">Authentication type</string>
+    <string name="ikev2_auth_psk">Pre-shared key</string>
+    <string name="ikev2_auth_password">Username &amp; password</string>
+    <string name="ikev2_auth_cert">Client certificate</string>
+    <string name="ikev2_auth_eap_tls" translatable="false">EAP-TLS</string>
+    <string name="ikev2_pre_shared_key">Pre-shared key</string>
+    <string name="ikev2_eap_tls_identity">EAP-TLS identity</string>
+    <string name="ikev2_eap_tls_server_name">EAP-TLS server name</string>
+    <string name="ikev2_eap_tls_certificate">EAP-TLS CA certificate</string>
+    <string name="ikev2_transport_udp" translatable="false">UDP</string>
+    <string name="ikev2_transport_udp_encapsulation">UDP encapsulation</string>
+    <string name="ikev2_transport_tcp" translatable="false">TCP</string>
+    <string name="ikev2_nat_traversal_port">NAT traversal port</string>
+    <string name="ikev2_tcp_fallback">TCP fallback</string>
+    <string name="ikev2_tcp_fallback_port">TCP fallback port</string>
+    <string name="ikev2_post_quantum">Post-quantum key exchange</string>
+    <string name="ikev2_post_quantum_preferred">Preferred</string>
+    <string name="ikev2_post_quantum_required">Required</string>
 </resources>

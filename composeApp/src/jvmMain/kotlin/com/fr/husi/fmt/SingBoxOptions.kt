@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable as KxsSerializable
 import kotlinx.serialization.json.JsonElement
 
 object SingBoxOptions {
-    // Generate on line +452
+    // Generate on line +465
 
     const val RULE_SET_TAG_PLACEHOLDER = "{tag}"
     const val RULE_SET_FILE_SUFFIX = ".srs"
@@ -44,6 +44,7 @@ object SingBoxOptions {
     const val TYPE_WIREGUARD = "wireguard"
     const val TYPE_OPENCONNECT = "openconnect"
     const val TYPE_OPENVPN_CLIENT = "openvpn-client"
+    const val TYPE_IKEV2_CLIENT = "ikev2-client"
     const val TYPE_SHADOWTLS = "shadowtls"
     const val TYPE_ANYTLS = "anytls"
     const val TYPE_NAIVE = "naive"
@@ -104,6 +105,7 @@ object SingBoxOptions {
     const val DNS_TYPE_LOCAL = "local"
     const val DNS_TYPE_OPENCONNECT = "openconnect"
     const val DNS_TYPE_OPENVPN = "openvpn"
+    const val DNS_TYPE_IKEV2 = "ikev2"
     const val DNS_TYPE_TAILSCALE = "tailscale"
     const val DNS_TYPE_UDP = "udp"
     const val DNS_TYPE_TCP = "tcp"
@@ -646,6 +648,26 @@ object SingBoxOptions {
     }
 
     @KxsSerializable
+    open class APIDashboardOptions : SingBoxOption() {
+
+        @JvmField
+        var enabled: Boolean? = null
+
+        @JvmField
+        var path: String? = null
+
+        @JvmField
+        var download_url: String? = null
+
+        @JvmField
+        var http_client: HTTPClientOptions? = null
+
+        @JvmField
+        var update_interval: String? = null
+
+    }
+
+    @KxsSerializable
     open class DNSOptions : SingBoxOption() {
 
         // Generate note: nested type RawDNSOptions
@@ -726,26 +748,6 @@ object SingBoxOptions {
 
         @JvmField
         var timeout: String? = null
-
-    }
-
-    @KxsSerializable
-    open class APIDashboardOptions : SingBoxOption() {
-
-        @JvmField
-        var enabled: Boolean? = null
-
-        @JvmField
-        var path: String? = null
-
-        @JvmField
-        var download_url: String? = null
-
-        @JvmField
-        var http_client: HTTPClientOptions? = null
-
-        @JvmField
-        var update_interval: String? = null
 
     }
 
@@ -1736,6 +1738,35 @@ object SingBoxOptions {
     }
 
     @KxsSerializable
+    open class IKEv2ClientEAPTLSOptions : SingBoxOption() {
+
+        @JvmField
+        var identity: String? = null
+
+        @JvmField
+        var server_name: String? = null
+
+        @JvmField
+        var certificate: MutableList<String>? = null
+
+        @JvmField
+        var certificate_path: String? = null
+
+        @JvmField
+        var client_certificate: MutableList<String>? = null
+
+        @JvmField
+        var client_certificate_path: String? = null
+
+        @JvmField
+        var client_key: MutableList<String>? = null
+
+        @JvmField
+        var client_key_path: String? = null
+
+    }
+
+    @KxsSerializable
     open class DomainResolveOptions : SingBoxOption() {
 
         @JvmField
@@ -2186,7 +2217,7 @@ object SingBoxOptions {
         var network_strategy: String? = null
 
         @JvmField
-        var fallback_delay: Int? = null
+        var fallback_delay: Long? = null
 
         @JvmField
         var udp_disable_domain_unmapping: Boolean? = null
@@ -2276,7 +2307,7 @@ object SingBoxOptions {
         var network_strategy: String? = null
 
         @JvmField
-        var fallback_delay: Int? = null
+        var fallback_delay: Long? = null
 
         @JvmField
         var udp_disable_domain_unmapping: Boolean? = null
@@ -2874,9 +2905,6 @@ object SingBoxOptions {
 
         @JvmField
         var auto_redirect_reset_mark: Int? = null
-
-        @JvmField
-        var auto_redirect_tproxy_mark: Int? = null
 
         @JvmField
         var auto_redirect_nfqueue: Int? = null
@@ -5775,6 +5803,9 @@ object SingBoxOptions {
         var tls: OutboundTLSOptions? = null
 
         @JvmField
+        var protocol: String? = null
+
+        @JvmField
         var path: String? = null
 
         @JvmField
@@ -5785,6 +5816,15 @@ object SingBoxOptions {
 
         @JvmField
         var disable_version_fallback: Boolean? = null
+
+        @JvmField
+        var http2_connect_mode: String? = null
+
+        @JvmField
+        var capsule_include_context_id: Boolean? = null
+
+        @JvmField
+        var address: MutableList<String>? = null
 
         @JvmField
         var advertise_routes: MutableList<String>? = null
@@ -5927,6 +5967,178 @@ object SingBoxOptions {
 
         @JvmField
         var taildrop_directory: String? = null
+
+        @JvmField
+        var on_demand: Boolean? = null
+
+    }
+
+    @KxsSerializable
+    open class Endpoint_IKEv2ClientOptions : Endpoint() {
+
+        // Generate note: nested type DialerOptions
+        @JvmField
+        var detour: String? = null
+
+        // Generate note: nested type AbstractDialerOptions
+        @JvmField
+        var bind_interface: String? = null
+
+        @JvmField
+        var inet4_bind_address: String? = null
+
+        @JvmField
+        var inet6_bind_address: String? = null
+
+        @JvmField
+        var bind_address_no_port: Boolean? = null
+
+        @JvmField
+        var protect_path: String? = null
+
+        @JvmField
+        var routing_mark: Int? = null
+
+        @JvmField
+        var reuse_addr: Boolean? = null
+
+        @JvmField
+        var netns: String? = null
+
+        @JvmField
+        var connect_timeout: String? = null
+
+        @JvmField
+        var tcp_fast_open: Boolean? = null
+
+        @JvmField
+        var tcp_multi_path: Boolean? = null
+
+        @JvmField
+        var disable_tcp_keep_alive: Boolean? = null
+
+        @JvmField
+        var tcp_keep_alive: String? = null
+
+        @JvmField
+        var tcp_keep_alive_interval: String? = null
+
+        @JvmField
+        var udp_fragment: Boolean? = null
+
+        @JvmField
+        var domain_resolver: DomainResolveOptions? = null
+
+        @JvmField
+        var network_strategy: String? = null
+
+        @JvmField
+        var network_type: MutableList<String>? = null
+
+        @JvmField
+        var fallback_network_type: MutableList<String>? = null
+
+        @JvmField
+        var fallback_delay: String? = null
+
+        @JvmField
+        var domain_strategy: String? = null
+
+        // Generate note: nested type ServerOptions
+        @JvmField
+        var server: String? = null
+
+        @JvmField
+        var server_port: Int? = null
+
+        // Generate note: nested type IKEv2EndpointOptions
+        @JvmField
+        var system: Boolean? = null
+
+        @JvmField
+        var name: String? = null
+
+        @JvmField
+        var mtu: Int? = null
+
+        @JvmField
+        var udp_mapping: Int? = null
+
+        @JvmField
+        var udp_filtering: Int? = null
+
+        @JvmField
+        var udp_nat_max: Int? = null
+
+        // Generate note: nested type IKEv2ProtocolOptions
+        @JvmField
+        var ike_proposals: MutableList<String>? = null
+
+        @JvmField
+        var esp_proposals: MutableList<String>? = null
+
+        @JvmField
+        var post_quantum: String? = null
+
+        @JvmField
+        var dpd_interval: String? = null
+
+        @JvmField
+        var ike_lifetime: String? = null
+
+        @JvmField
+        var child_lifetime: String? = null
+
+        @JvmField
+        var transport: String? = null
+
+        @JvmField
+        var nat_traversal_port: Int? = null
+
+        @JvmField
+        var tcp_fallback: Boolean? = null
+
+        @JvmField
+        var tcp_fallback_port: Int? = null
+
+        @JvmField
+        var local_id: String? = null
+
+        @JvmField
+        var remote_id: String? = null
+
+        @JvmField
+        var certificate: MutableList<String>? = null
+
+        @JvmField
+        var certificate_path: String? = null
+
+        @JvmField
+        var pre_shared_key: String? = null
+
+        @JvmField
+        var username: String? = null
+
+        @JvmField
+        var password: String? = null
+
+        @JvmField
+        var client_certificate: MutableList<String>? = null
+
+        @JvmField
+        var client_certificate_path: String? = null
+
+        @JvmField
+        var client_key: MutableList<String>? = null
+
+        @JvmField
+        var client_key_path: String? = null
+
+        @JvmField
+        var eap_tls: IKEv2ClientEAPTLSOptions? = null
+
+        @JvmField
+        var udp_timeout: String? = null
 
         @JvmField
         var on_demand: Boolean? = null
@@ -6591,6 +6803,20 @@ object SingBoxOptions {
 
     @KxsSerializable
     open class NewDNSServerOptions_TailscaleDNSServerOptions : NewDNSServerOptions() {
+
+        @JvmField
+        var endpoint: String? = null
+
+        @JvmField
+        var accept_default_resolvers: Boolean? = null
+
+        @JvmField
+        var accept_search_domain: Boolean? = null
+
+    }
+
+    @KxsSerializable
+    open class NewDNSServerOptions_IKEv2DNSServerOptions : NewDNSServerOptions() {
 
         @JvmField
         var endpoint: String? = null

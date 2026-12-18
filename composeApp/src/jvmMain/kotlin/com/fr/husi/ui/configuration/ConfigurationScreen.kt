@@ -105,6 +105,7 @@ import com.fr.husi.resources.action_anytls
 import com.fr.husi.resources.action_direct
 import com.fr.husi.resources.action_http
 import com.fr.husi.resources.action_hysteria
+import com.fr.husi.resources.action_ikev2
 import com.fr.husi.resources.action_import
 import com.fr.husi.resources.action_import_file
 import com.fr.husi.resources.action_juicity
@@ -331,6 +332,7 @@ fun ConfigurationScreen(
             Res.string.action_wireguard to ProxyEntity.TYPE_WG,
             Res.string.action_openconnect to ProxyEntity.TYPE_OPENCONNECT,
             Res.string.action_openvpn to ProxyEntity.TYPE_OPENVPN,
+            Res.string.action_ikev2 to ProxyEntity.TYPE_IKEV2,
             Res.string.action_masque to ProxyEntity.TYPE_MASQUE,
             Res.string.tailscale to ProxyEntity.TYPE_TAILSCALE,
             Res.string.action_tailcat to ProxyEntity.TYPE_TAILCAT,

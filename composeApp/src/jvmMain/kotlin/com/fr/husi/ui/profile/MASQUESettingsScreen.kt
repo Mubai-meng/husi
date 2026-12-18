@@ -27,11 +27,13 @@ import com.fr.husi.resources.cert_public_key_sha256
 import com.fr.husi.resources.certificates
 import com.fr.husi.resources.client_certificate
 import com.fr.husi.resources.client_key
+import com.fr.husi.resources.cloud
 import com.fr.husi.resources.code
 import com.fr.husi.resources.computer_cancel
 import com.fr.husi.resources.copyright
 import com.fr.husi.resources.directions_boat
 import com.fr.husi.resources.disable_version_fallback
+import com.fr.husi.resources.domain
 import com.fr.husi.resources.domino_mask
 import com.fr.husi.resources.ech
 import com.fr.husi.resources.ech_config
@@ -42,6 +44,8 @@ import com.fr.husi.resources.http_headers
 import com.fr.husi.resources.http_path
 import com.fr.husi.resources.lock
 import com.fr.husi.resources.lock_open
+import com.fr.husi.resources.masque_warp_mode
+import com.fr.husi.resources.masque_warp_mode_summary
 import com.fr.husi.resources.mtu
 import com.fr.husi.resources.mutual_tls
 import com.fr.husi.resources.nfc
@@ -74,6 +78,7 @@ import com.fr.husi.resources.username_opt
 import com.fr.husi.resources.utls_fingerprint
 import com.fr.husi.resources.vpn_key
 import com.fr.husi.resources.wb_sunny
+import com.fr.husi.resources.wireguard_local_address
 import com.fr.husi.ui.NavRoutes
 import me.zhanghai.compose.preference.ListPreferenceType
 import org.jetbrains.compose.resources.stringResource
@@ -222,9 +227,36 @@ private fun LazyListScope.masqueSettings(
                 MaskedIcon(Res.drawable.block, IconMaskColors.IconCoral)
             },
         )
+        SwitchPreference(
+            value = uiState.warp,
+            onValueChange = { viewModel.setWarp(it) },
+            enabled = uiState.enableTLS,
+            title = { Text(stringResource(Res.string.masque_warp_mode)) },
+            summary = { Text(stringResource(Res.string.masque_warp_mode_summary)) },
+            icon = {
+                MaskedIcon(Res.drawable.cloud, color = IconMaskColors.IconLightOrange)
+            },
+        )
     }
 
     preferenceGroup(key = "mtu") {
+        TextFieldPreference(
+            value = uiState.localAddress,
+            onValueChange = { viewModel.setLocalAddress(it) },
+            title = { Text(stringResource(Res.string.wireguard_local_address)) },
+            textToValue = { it },
+            icon = {
+                MaskedIcon(
+                    Res.drawable.domain,
+                    color = IconMaskColors.IconLavender,
+                )
+            },
+            summary = { Text(contentOrUnset(uiState.localAddress)) },
+            valueToText = { it },
+            textField = { state, onOk ->
+                MultilineTextField(state, onOk)
+            },
+        )
         TextFieldPreference(
             value = uiState.mtu,
             onValueChange = { viewModel.setMtu(it) },

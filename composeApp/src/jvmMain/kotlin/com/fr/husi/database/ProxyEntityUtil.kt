@@ -7,6 +7,7 @@ import com.fr.husi.database.ProxyEntity.Companion.TYPE_CUSTOM_PLUGIN
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_DIRECT
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_HTTP
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_HYSTERIA
+import com.fr.husi.database.ProxyEntity.Companion.TYPE_IKEV2
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_JUICITY
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_MASQUE
 import com.fr.husi.database.ProxyEntity.Companion.TYPE_MIERU
@@ -47,6 +48,7 @@ fun ProxyEntity.displayType(): String = when (type) {
     TYPE_WG -> "WireGuard"
     TYPE_OPENCONNECT -> "OpenConnect"
     TYPE_OPENVPN -> "OpenVPN"
+    TYPE_IKEV2 -> "IKEv2"
     TYPE_MASQUE -> "MASQUE"
     TYPE_TAILSCALE -> "Tailscale"
     TYPE_TAILCAT -> "Tailcat"

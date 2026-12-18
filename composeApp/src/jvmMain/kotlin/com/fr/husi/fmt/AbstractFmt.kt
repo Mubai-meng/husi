@@ -15,6 +15,7 @@ import com.fr.husi.fmt.SingBoxOptions.TYPE_ANYTLS
 import com.fr.husi.fmt.SingBoxOptions.TYPE_HTTP
 import com.fr.husi.fmt.SingBoxOptions.TYPE_HYSTERIA
 import com.fr.husi.fmt.SingBoxOptions.TYPE_HYSTERIA2
+import com.fr.husi.fmt.SingBoxOptions.TYPE_IKEV2_CLIENT
 import com.fr.husi.fmt.SingBoxOptions.TYPE_MASQUE_CLIENT
 import com.fr.husi.fmt.SingBoxOptions.TYPE_NAIVE
 import com.fr.husi.fmt.SingBoxOptions.TYPE_OPENCONNECT
@@ -24,7 +25,6 @@ import com.fr.husi.fmt.SingBoxOptions.TYPE_SNELL
 import com.fr.husi.fmt.SingBoxOptions.TYPE_SOCKS
 import com.fr.husi.fmt.SingBoxOptions.TYPE_SSH
 import com.fr.husi.fmt.SingBoxOptions.TYPE_TAILCAT
-import com.fr.husi.fmt.SingBoxOptions.TYPE_TAILSCALE
 import com.fr.husi.fmt.SingBoxOptions.TYPE_TROJAN
 import com.fr.husi.fmt.SingBoxOptions.TYPE_TUIC
 import com.fr.husi.fmt.SingBoxOptions.TYPE_VLESS
@@ -42,6 +42,9 @@ import com.fr.husi.fmt.hysteria.HysteriaBean
 import com.fr.husi.fmt.hysteria.buildSingBoxOutboundHysteriaBean
 import com.fr.husi.fmt.hysteria.parseHysteria1Outbound
 import com.fr.husi.fmt.hysteria.parseHysteria2Outbound
+import com.fr.husi.fmt.ikev2.IKEv2Bean
+import com.fr.husi.fmt.ikev2.buildSingBoxEndpointIKEv2Bean
+import com.fr.husi.fmt.ikev2.parseIKEv2Endpoint
 import com.fr.husi.fmt.internal.ChainBean
 import com.fr.husi.fmt.internal.ProxySetBean
 import com.fr.husi.fmt.juicity.JuicityBean
@@ -78,7 +81,6 @@ import com.fr.husi.fmt.tailscale.TailscaleBean
 import com.fr.husi.fmt.tailscale.buildSingBoxEndpointTailscaleBean
 import com.fr.husi.fmt.tailscale.buildSingBoxOutboundTailcatBean
 import com.fr.husi.fmt.tailscale.parseTailcatOutbound
-import com.fr.husi.fmt.tailscale.parseTailscaleEndpoint
 import com.fr.husi.fmt.trojan.TrojanBean
 import com.fr.husi.fmt.trusttunnel.TrustTunnelBean
 import com.fr.husi.fmt.trusttunnel.buildSingBoxOutboundTrustTunnelBean
@@ -142,6 +144,7 @@ fun AbstractBean.toJsonStringKxs(): String = when (this) {
     is NaiveBean -> kxs.encodeToString(this)
     is OpenConnectBean -> kxs.encodeToString(this)
     is OpenVPNBean -> kxs.encodeToString(this)
+    is IKEv2Bean -> kxs.encodeToString(this)
     is ShadowQUICBean -> kxs.encodeToString(this)
     is ShadowsocksBean -> kxs.encodeToString(this)
     is ShadowTLSBean -> kxs.encodeToString(this)
@@ -185,6 +188,9 @@ suspend fun buildSingBoxOutbound(bean: AbstractBean): String = when (bean) {
 
     is OpenVPNBean ->
         kxs.encodeToString(buildSingBoxEndpointOpenVPNBean(bean).apply { tag = bean.name })
+
+    is IKEv2Bean ->
+        kxs.encodeToString(buildSingBoxEndpointIKEv2Bean(bean).apply { tag = bean.name })
 
     is MASQUEBean ->
         kxs.encodeToString(buildSingBoxEndpointMASQUEBean(bean).apply { tag = bean.name })
@@ -264,9 +270,9 @@ fun parseOutbound(json: JSONMap): AbstractBean? = when (json["type"].toString())
 
     TYPE_OPENVPN_CLIENT -> parseOpenVPNEndpoint(json)
 
-    TYPE_MASQUE_CLIENT -> parseMASQUEEndpoint(json)
+    TYPE_IKEV2_CLIENT -> parseIKEv2Endpoint(json)
 
-    TYPE_TAILSCALE -> parseTailscaleEndpoint(json)
+    TYPE_MASQUE_CLIENT -> parseMASQUEEndpoint(json)
 
     TYPE_TAILCAT -> parseTailcatOutbound(json)
 

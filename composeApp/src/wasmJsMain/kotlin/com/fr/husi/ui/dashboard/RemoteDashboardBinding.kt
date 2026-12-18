@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.fr.husi.remote.RemoteState
 import com.fr.husi.remote.RemoteSubscription
 import com.fr.husi.tailscale.toTailscaleEndpoints
+import com.fr.husi.vpn.toState
 import com.fr.husi.ui.LocalNavigator
 import com.fr.husi.ui.RemoteRoute
 import com.fr.husi.ui.remote.RemoteBanner
@@ -37,6 +38,7 @@ internal fun RemoteDashboardBinding(page: DashboardPage) {
         targetMenu = { count, dismiss -> RemoteMenu(count, dismiss) },
         onOpenTailscaleEndpoint = { navigator.navigateTo(RemoteRoute.Endpoint(it)) },
         tailscaleEndpoints = remote.tailscale.toTailscaleEndpoints(),
+        ikev2Endpoints = remote.ikev2.endpoints.map { it.toState() },
         targetConnected = remote.connected,
         remoteSessionKey = remote.selected?.id?.hashCode()?.toLong(),
         remoteBanner = { RemoteBanner() },

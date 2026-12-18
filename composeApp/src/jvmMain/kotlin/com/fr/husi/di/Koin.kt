@@ -12,6 +12,7 @@ import com.fr.husi.core.remote.RemoteControlManager
 import com.fr.husi.database.SagerDatabase
 import com.fr.husi.group.OpenOnlineConfigApi
 import com.fr.husi.group.SIP008Api
+import com.fr.husi.ikev2.IKEv2StatusRepository
 import com.fr.husi.net.AppHttpClient
 import com.fr.husi.net.HttpFetcher
 import com.fr.husi.net.RawHttpApi
@@ -87,6 +88,7 @@ private fun commonUiModule() = module {
     singleOf(::ImportLinkInteractor)
     single { OpenConnectAuthController(targets = get<RemoteControlManager>().runningTarget) }
     single { OpenVPNAuthController(targets = get<RemoteControlManager>().runningTarget) }
+    single { IKEv2StatusRepository(targets = get<RemoteControlManager>().runningTarget) }
     single {
         DashboardNoticeTracker(
             noticeCounts = listOf(

@@ -10,6 +10,7 @@ import com.fr.husi.database.RemoteServer
 import com.fr.husi.database.RemoteServerStore
 import com.fr.husi.database.preference.PreferenceProxy
 import com.fr.husi.ktx.Logs
+import com.fr.husi.proto.daemon.IKEv2StatusUpdate
 import com.fr.husi.proto.daemon.OpenConnectStatusUpdate
 import com.fr.husi.proto.daemon.OpenVPNStatusUpdate
 import com.fr.husi.proto.daemon.StartedServiceClient
@@ -104,6 +105,8 @@ internal class RemoteState(
     private val emptyLogs = mutableStateListOf<RemoteLogEntry>()
     val tailscale
         get() = nativeSession?.tailscale ?: TailscaleStatusUpdate()
+    val ikev2
+        get() = nativeSession?.ikev2 ?: IKEv2StatusUpdate()
 
     /** Only failures that prevent connecting or preserving user data belong here. */
     var error by mutableStateOf("")

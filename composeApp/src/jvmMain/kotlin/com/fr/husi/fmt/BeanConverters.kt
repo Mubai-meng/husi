@@ -7,6 +7,7 @@ import com.fr.husi.fmt.config.ConfigBean
 import com.fr.husi.fmt.direct.DirectBean
 import com.fr.husi.fmt.http.HttpBean
 import com.fr.husi.fmt.hysteria.HysteriaBean
+import com.fr.husi.fmt.ikev2.IKEv2Bean
 import com.fr.husi.fmt.internal.ChainBean
 import com.fr.husi.fmt.internal.ProxySetBean
 import com.fr.husi.fmt.juicity.JuicityBean
@@ -261,6 +262,13 @@ class BeanConverters {
         fun chainDeserialize(bytes: ByteArray?): ChainBean? {
             if (bytes?.isNotEmpty() != true) return null
             return deserialize(ChainBean(), bytes)
+        }
+
+        @ColumnTypeConverter
+        @JvmStatic
+        fun ikev2Deserialize(bytes: ByteArray?): IKEv2Bean? {
+            if (bytes?.isNotEmpty() != true) return null
+            return deserialize(IKEv2Bean(), bytes)
         }
 
         @ColumnTypeConverter
