@@ -64,6 +64,8 @@ import com.fr.husi.fmt.openvpn.OpenVPNBean
 import com.fr.husi.fmt.openvpn.buildSingBoxEndpointOpenVPNBean
 import com.fr.husi.fmt.ikev2.IKEv2Bean
 import com.fr.husi.fmt.ikev2.buildSingBoxEndpointIKEv2Bean
+import com.fr.husi.fmt.sstp.SSTPBean
+import com.fr.husi.fmt.sstp.buildSingBoxEndpointSSTPBean
 import com.fr.husi.fmt.shadowquic.ShadowQUICBean
 import com.fr.husi.fmt.shadowquic.parseSunnyQUICExtraPaths
 import com.fr.husi.fmt.shadowsocks.ShadowsocksBean
@@ -469,7 +471,7 @@ suspend fun buildConfig(
                         },
                         connect = true,
                     )
-                    resolved.root ?: error("Proxy chain $id has no members")
+                    if (resolved.root == null) error("Proxy chain $id has no members")
                     // The chain emits no outbound of its own, but it earns the traffic
                     // its hops carry, so keep it as a container of this occurrence.
                     resolved.copy(
@@ -935,6 +937,11 @@ suspend fun buildConfig(
                             buildSingBoxEndpointIKEv2Bean(bean).asKxsMap()
                         }
 
+                        is SSTPBean -> {
+                            vpnWithPushDNS[tagOut] = SingBoxOptions.DNS_TYPE_SSTP
+                            buildSingBoxEndpointSSTPBean(bean).asKxsMap()
+                        }
+
                         is MASQUEBean -> buildSingBoxEndpointMASQUEBean(bean).asKxsMap()
 
                         is TailscaleBean -> {
@@ -1333,7 +1340,7 @@ suspend fun buildConfig(
                         if (terminalRule.checkEmpty()) return null
                         if (group?.races == true && terminalAction == SingBoxOptions.ACTION_ROUTE) {
                             return group.routeRules {
-                                applyDnsBase(useFakeQueryScope)
+                                val _ = applyDnsBase(useFakeQueryScope)
                             }.toMutableList()
                         }
                         return mutableListOf(terminalRule.asKxsMap())
@@ -1424,13 +1431,10 @@ suspend fun buildConfig(
 
                         override_address = rule.overrideAddress.blankAsNull()
                         override_port = rule.overridePort.takeIf { it > 0 }
-                        if (rule.tlsFragment) {
-                            tls_fragment = true
+                        tls_fragment = rule.tlsFragment.blankAsNull()
+                        if (rule.tlsFragment == SingBoxOptions.TLS_FRAGMENT_SEGMENT) {
                             tls_fragment_fallback_delay =
                                 rule.tlsFragmentFallbackDelay.blankAsNull()
-                        }
-                        if (rule.tlsRecordFragment) {
-                            tls_record_fragment = true
                         }
                         tls_spoof = rule.tlsSpoof.blankAsNull()
                         tls_spoof_method = rule.tlsSpoofMethod.blankAsNull()
@@ -1732,6 +1736,14 @@ suspend fun buildConfig(
 
                     SingBoxOptions.DNS_TYPE_IKEV2 -> {
                         SingBoxOptions.NewDNSServerOptions_IKEv2DNSServerOptions().apply {
+                            type = dnsType
+                            tag = dnsTag
+                            endpoint = endpointTag
+                        }
+                    }
+
+                    SingBoxOptions.DNS_TYPE_SSTP -> {
+                        SingBoxOptions.NewDNSServerOptions_SSTPDNSServerOptions().apply {
                             type = dnsType
                             tag = dnsTag
                             endpoint = endpointTag

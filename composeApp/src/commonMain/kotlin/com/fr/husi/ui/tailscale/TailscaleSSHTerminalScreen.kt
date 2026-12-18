@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,8 +40,10 @@ import dev.chrisbanes.haze.rememberHazeState
 import com.fr.husi.compose.CapsuleTopBar
 import com.fr.husi.compose.DropdownMenuSectionHeader
 import com.fr.husi.compose.SimpleIconButton
+import com.fr.husi.compose.material3.DropdownMenuGroup
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
+import com.fr.husi.compose.material3.SelectableDropdownMenuItem
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.safeDrawingInsets
 import com.fr.husi.compose.scaffoldContentWindowInsets
@@ -168,7 +168,7 @@ fun TailscaleSSHTerminalContent(
                 }
                 copySnackbarJob?.cancel()
                 copySnackbarJob = scope.launch {
-                    snackbarHostState.showAndDismissOld(
+                    val _ = snackbarHostState.showAndDismissOld(
                         message = message,
                         withDismissAction = true,
                         duration = SnackbarDuration.Short,

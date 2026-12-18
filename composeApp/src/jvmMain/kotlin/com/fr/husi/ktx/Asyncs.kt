@@ -27,11 +27,14 @@ private val appExceptionHandler = CoroutineExceptionHandler { _, throwable ->
 /** 进程级作用域：随进程存活，不随任何界面销毁。 */
 private val AppScope = CoroutineScope(SupervisorJob() + appExceptionHandler)
 
+@IgnorableReturnValue
 fun runOnDefaultDispatcher(block: suspend CoroutineScope.() -> Unit) =
     AppScope.launch(Dispatchers.Default, block = block)
 
+@IgnorableReturnValue
 fun runOnIoDispatcher(block: suspend CoroutineScope.() -> Unit) =
     AppScope.launch(Dispatchers.IO, block = block)
 
+@IgnorableReturnValue
 fun runOnMainDispatcher(block: suspend CoroutineScope.() -> Unit) =
     AppScope.launch(Dispatchers.Main.immediate, block = block)

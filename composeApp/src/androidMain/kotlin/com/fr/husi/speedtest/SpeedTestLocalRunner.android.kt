@@ -1,7 +1,8 @@
 package com.fr.husi.speedtest
 
-import com.fr.husi.libcore.Libcore
 import com.fr.husi.libcore.SpeedTestListener
+import com.fr.husi.libcore.speedTestStartDirect
+import com.fr.husi.libcore.speedTestStop
 
 /**
  * Android 实现：直接调用 libcore.aar 里的 JNI。
@@ -21,13 +22,14 @@ internal actual object SpeedTestLocalRunner {
                 onEvent(event)
             }
         }
-        // platformInterface 传 null：直连模式不需要平台接口，Go 侧也不会
-        // 注入 auto_detect_interface（否则 sing-box 会退到 Android netlink
-        // 监视器路径并直接失败）。
-        return Libcore.speedTestStart(config, paramsJson, null, listener)
+        // speedTestStartDirect 是无平台接口的直连入口（sing-ffi 生成的绑定
+        // 不接受 nil PlatformInterface）：直连模式不需要平台接口，Go 侧也
+        // 不会注入 auto_detect_interface（否则 sing-box 会退到 Android
+        // netlink 监视器路径并直接失败）。
+        return speedTestStartDirect(config, paramsJson, listener)
     }
 
     actual fun stop(handle: Int) {
-        runCatching { Libcore.speedTestStop(handle) }
+        val _ = runCatching { speedTestStop(handle) }
     }
 }

@@ -24,13 +24,6 @@ import com.fr.husi.proto.daemon.Log
 import com.fr.husi.proto.daemon.MarkTaildropInboxReadRequest
 import com.fr.husi.proto.daemon.NetworkQualityTestProgress
 import com.fr.husi.proto.daemon.NetworkQualityTestRequest
-import com.fr.husi.proto.daemon.IKEv2StatusUpdate
-import com.fr.husi.proto.daemon.OpenConnectAuthChallengeCancel
-import com.fr.husi.proto.daemon.OpenConnectAuthResponseSubmission
-import com.fr.husi.proto.daemon.OpenConnectStatusUpdate
-import com.fr.husi.proto.daemon.OpenVPNChallengeCancel
-import com.fr.husi.proto.daemon.OpenVPNChallengeSubmission
-import com.fr.husi.proto.daemon.OpenVPNStatusUpdate
 import com.fr.husi.proto.daemon.OutboundList
 import com.fr.husi.proto.daemon.STUNTestProgress
 import com.fr.husi.proto.daemon.STUNTestRequest
@@ -54,6 +47,9 @@ import com.fr.husi.proto.daemon.TailscaleReauthenticateRequest
 import com.fr.husi.proto.daemon.TailscaleSSHClientMessage
 import com.fr.husi.proto.daemon.TailscaleSSHServerMessage
 import com.fr.husi.proto.daemon.TailscaleStatusUpdate
+import com.fr.husi.proto.daemon.VPNAuthChallengeCancel
+import com.fr.husi.proto.daemon.VPNAuthResponseSubmission
+import com.fr.husi.proto.daemon.VPNStatusUpdate
 import com.fr.husi.proto.daemon.Version
 import com.fr.husi.proto.v1.AndroidVPNType
 import com.fr.husi.proto.v1.AttachClientRequest
@@ -149,13 +145,9 @@ interface CoreClient {
     suspend fun getClashModeStatus(): ClashModeStatus
     fun subscribeClashMode(): Flow<ClashMode>
     suspend fun setClashMode(mode: String)
-    fun subscribeOpenConnectStatus(): Flow<OpenConnectStatusUpdate>
-    suspend fun submitOpenConnectAuthResponse(submission: OpenConnectAuthResponseSubmission)
-    suspend fun cancelOpenConnectAuthChallenge(endpointTag: String, challengeId: String)
-    fun subscribeOpenVPNStatus(): Flow<OpenVPNStatusUpdate>
-    suspend fun submitOpenVPNChallengeResponse(submission: OpenVPNChallengeSubmission)
-    suspend fun cancelOpenVPNChallenge(endpointTag: String, challengeId: String)
-    fun subscribeIKEv2Status(): Flow<IKEv2StatusUpdate>
+    fun subscribeVPNStatus(): Flow<VPNStatusUpdate>
+    suspend fun submitVPNAuthResponse(submission: VPNAuthResponseSubmission)
+    suspend fun cancelVPNAuthChallenge(endpointTag: String, challengeId: String)
     fun subscribeTailscaleStatus(): Flow<TailscaleStatusUpdate>
     fun tailscalePing(tag: String, ip: String): Flow<TailscalePingResponse>
 
@@ -479,36 +471,17 @@ class WireCoreClient internal constructor(
         unary({ started.SetClashMode() }, ClashMode(mode = mode))
     }
 
-    override fun subscribeOpenConnectStatus(): Flow<OpenConnectStatusUpdate> =
-        stream({ started.SubscribeOpenConnectStatus() }, Unit)
+    override fun subscribeVPNStatus(): Flow<VPNStatusUpdate> =
+        stream({ started.SubscribeVPNStatus() }, Unit)
 
-    override suspend fun submitOpenConnectAuthResponse(
-        submission: OpenConnectAuthResponseSubmission,
-    ) {
-        unary({ started.SubmitOpenConnectAuthResponse() }, submission)
+    override suspend fun submitVPNAuthResponse(submission: VPNAuthResponseSubmission) {
+        unary({ started.SubmitVPNAuthResponse() }, submission)
     }
 
-    override suspend fun cancelOpenConnectAuthChallenge(endpointTag: String, challengeId: String) {
+    override suspend fun cancelVPNAuthChallenge(endpointTag: String, challengeId: String) {
         unary(
-            { started.CancelOpenConnectAuthChallenge() },
-            OpenConnectAuthChallengeCancel(endpointTag = endpointTag, challengeID = challengeId),
-        )
-    }
-
-    override fun subscribeOpenVPNStatus(): Flow<OpenVPNStatusUpdate> =
-        stream({ started.SubscribeOpenVPNStatus() }, Unit)
-
-    override fun subscribeIKEv2Status(): Flow<IKEv2StatusUpdate> =
-        stream({ started.SubscribeIKEv2Status() }, Unit)
-
-    override suspend fun submitOpenVPNChallengeResponse(submission: OpenVPNChallengeSubmission) {
-        unary({ started.SubmitOpenVPNChallengeResponse() }, submission)
-    }
-
-    override suspend fun cancelOpenVPNChallenge(endpointTag: String, challengeId: String) {
-        unary(
-            { started.CancelOpenVPNChallenge() },
-            OpenVPNChallengeCancel(endpointTag = endpointTag, challengeID = challengeId),
+            { started.CancelVPNAuthChallenge() },
+            VPNAuthChallengeCancel(endpointTag = endpointTag, challengeID = challengeId),
         )
     }
 
@@ -649,7 +622,7 @@ class WireCoreClient internal constructor(
     }
 
     override suspend fun checkConfig(config: String) {
-        unary({ application.CheckConfig() }, CheckConfigRequest(config = config), 30.seconds)
+        val _ = unary({ application.CheckConfig() }, CheckConfigRequest(config = config), 30.seconds)
     }
 
     override suspend fun formatConfig(config: String): String =
@@ -770,30 +743,30 @@ class WireCoreClient internal constructor(
         oneShotStream({ application.SpeedTestRun() }, request)
 
     override suspend fun resetNetwork() {
-        unary({ core.ResetNetwork() }, ResetNetworkRequest())
+        val _ = unary({ core.ResetNetwork() }, ResetNetworkRequest())
     }
 
     override suspend fun runTask(taskId: String) {
-        unary({ app.RunTask() }, RunTaskRequest(task_id = taskId))
+        val _ = unary({ app.RunTask() }, RunTaskRequest(task_id = taskId))
     }
 
     override suspend fun getDaemonInfo(): GetDaemonInfoResponse =
         unary({ daemon.GetDaemonInfo() }, GetDaemonInfoRequest())
 
     override suspend fun claimService() {
-        unary({ daemon.ClaimService() }, ClaimServiceRequest())
+        val _ = unary({ daemon.ClaimService() }, ClaimServiceRequest())
     }
 
     override suspend fun takeOverService() {
-        unary({ daemon.TakeOverService() }, TakeOverServiceRequest(), TAKE_OVER_TIMEOUT)
+        val _ = unary({ daemon.TakeOverService() }, TakeOverServiceRequest(), TAKE_OVER_TIMEOUT)
     }
 
     override suspend fun startService(request: StartServiceRequest) {
-        unary({ daemon.StartService() }, request, 60.seconds)
+        val _ = unary({ daemon.StartService() }, request, 60.seconds)
     }
 
     override suspend fun stopService() {
-        unary({ daemon.StopService() }, StopServiceRequest(), 30.seconds)
+        val _ = unary({ daemon.StopService() }, StopServiceRequest(), 30.seconds)
     }
 
     override suspend fun getClientMetadata(): GetClientMetadataResponse =
@@ -803,11 +776,11 @@ class WireCoreClient internal constructor(
         stream({ daemon.AttachClient() }, AttachClientRequest()).map { }
 
     override suspend fun setStartAtBoot(enabled: Boolean) {
-        unary({ daemon.SetStartAtBoot() }, SetStartAtBootRequest(enabled = enabled))
+        val _ = unary({ daemon.SetStartAtBoot() }, SetStartAtBootRequest(enabled = enabled))
     }
 
     override suspend fun setSystemProxy(request: SetSystemProxyRequest) {
-        unary({ daemon.SetSystemProxy() }, request)
+        val _ = unary({ daemon.SetSystemProxy() }, request)
     }
 
     override suspend fun probe() {

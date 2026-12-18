@@ -18,17 +18,17 @@ import androidx.core.content.getSystemService
 import com.fr.husi.Action
 import com.fr.husi.bg.SagerConnection
 import com.fr.husi.bg.TAILSCALE_NOTIFICATION_CHANNEL_ID
+import com.fr.husi.bg.VpnAuthWatcher
 import com.fr.husi.libcore.Service
 import com.fr.husi.libcore.createBoxService
 import com.fr.husi.resources.Res
-import com.fr.husi.resources.openconnect_authentication
-import com.fr.husi.resources.openvpn_authentication
 import com.fr.husi.resources.service_proxy
 import com.fr.husi.resources.service_subscription
 import com.fr.husi.resources.service_tailscale
 import com.fr.husi.resources.service_vpn
 import com.fr.husi.resources.service_vpn_request
 import com.fr.husi.resources.taildrop_sending
+import com.fr.husi.resources.vpn_authentication
 import com.fr.husi.tailscale.TaildropSendService
 import com.fr.husi.ui.MainActivity
 import io.github.vinceglb.filekit.PlatformFile
@@ -165,13 +165,8 @@ open class SagerRepository(
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
             NotificationChannel(
-                "service-openconnect-auth",
-                getString(Res.string.openconnect_authentication),
-                NotificationManager.IMPORTANCE_HIGH,
-            ),
-            NotificationChannel(
-                "service-openvpn-auth",
-                getString(Res.string.openvpn_authentication),
+                VpnAuthWatcher.CHANNEL_ID,
+                getString(Res.string.vpn_authentication),
                 NotificationManager.IMPORTANCE_HIGH,
             ),
             NotificationChannel(

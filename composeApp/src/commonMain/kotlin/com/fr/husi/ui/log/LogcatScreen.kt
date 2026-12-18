@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,6 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
@@ -60,8 +58,10 @@ import com.fr.husi.compose.SheetActionRow
 import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.ansiEscape
 import com.fr.husi.compose.fadingEdge
+import com.fr.husi.compose.material3.DropdownMenuGroup
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.ScrollableDropdownMenuPopup
+import com.fr.husi.compose.material3.SelectableDropdownMenuItem
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.safeDrawingInsets
 import com.fr.husi.compose.scaffoldContentWindowInsets

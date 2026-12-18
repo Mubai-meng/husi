@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.IconButtonDefaults
@@ -50,6 +49,7 @@ import com.fr.husi.compose.SwitchPreference
 import com.fr.husi.compose.TextFieldPreference
 import com.fr.husi.compose.TooltipIconButton
 import com.fr.husi.compose.UIntegerTextField
+import com.fr.husi.compose.material3.DropdownMenu
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.compose.preferenceGroup
@@ -401,8 +401,6 @@ private fun AddSourceCard(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = MenuDefaults.groupStandardContainerColor,
-            shape = MenuDefaults.standaloneGroupShape,
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.add_profile)) },

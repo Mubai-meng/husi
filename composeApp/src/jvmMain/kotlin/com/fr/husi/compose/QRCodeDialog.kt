@@ -3,7 +3,6 @@ package com.fr.husi.compose
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
+import com.fr.husi.compose.material3.DropdownMenu
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.ktx.Logs

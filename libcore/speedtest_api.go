@@ -112,6 +112,13 @@ type speedTestSession struct {
 //
 // 返回会话句柄, 供 SpeedTestStop 取消; 会话结束后句柄自动失效。
 // 函数立即返回, 测量在后台 goroutine 中进行。
+// SpeedTestStartDirect 是无平台接口的直连入口(UI 进程 JNI 路径, VPN 未运行):
+// 与 gomobile 时代传 nil 等价 —— 不注入 auto_detect_interface。
+// sing-ffi 生成的 Kotlin 绑定不接受 nil PlatformInterface, 故单独导出。
+func SpeedTestStartDirect(config, paramsJSON string, listener SpeedTestListener) (int32, error) {
+	return SpeedTestStart(config, paramsJSON, nil, listener)
+}
+
 func SpeedTestStart(config, paramsJSON string, platformInterface PlatformInterface, listener SpeedTestListener) (int32, error) {
 	if listener == nil {
 		return 0, E.New("speedtest: listener is required")

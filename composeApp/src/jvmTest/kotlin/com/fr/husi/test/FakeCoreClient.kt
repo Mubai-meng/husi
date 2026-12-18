@@ -10,11 +10,6 @@ import com.fr.husi.proto.daemon.DownloadTaildropFileChunk
 import com.fr.husi.proto.daemon.Groups
 import com.fr.husi.proto.daemon.Log
 import com.fr.husi.proto.daemon.NetworkQualityTestProgress
-import com.fr.husi.proto.daemon.IKEv2StatusUpdate
-import com.fr.husi.proto.daemon.OpenConnectAuthResponseSubmission
-import com.fr.husi.proto.daemon.OpenConnectStatusUpdate
-import com.fr.husi.proto.daemon.OpenVPNChallengeSubmission
-import com.fr.husi.proto.daemon.OpenVPNStatusUpdate
 import com.fr.husi.proto.daemon.OutboundList
 import com.fr.husi.proto.daemon.STUNTestProgress
 import com.fr.husi.proto.daemon.ServiceStatus
@@ -27,6 +22,8 @@ import com.fr.husi.proto.daemon.TailscalePingResponse
 import com.fr.husi.proto.daemon.TailscaleSSHClientMessage
 import com.fr.husi.proto.daemon.TailscaleSSHServerMessage
 import com.fr.husi.proto.daemon.TailscaleStatusUpdate
+import com.fr.husi.proto.daemon.VPNAuthResponseSubmission
+import com.fr.husi.proto.daemon.VPNStatusUpdate
 import com.fr.husi.proto.daemon.Version
 import com.fr.husi.proto.v1.AndroidVPNType
 import com.fr.husi.proto.v1.GetCertMode
@@ -67,12 +64,8 @@ open class FakeCoreClient : CoreClient {
     val serviceEventsFlow =
         MutableSharedFlow<ServiceEvent>(replay = 1, extraBufferCapacity = 16)
     val logFlow = MutableSharedFlow<Log>(replay = 1, extraBufferCapacity = 16)
-    val openConnectFlow =
-        MutableSharedFlow<OpenConnectStatusUpdate>(replay = 1, extraBufferCapacity = 16)
-    val openVPNFlow =
-        MutableSharedFlow<OpenVPNStatusUpdate>(replay = 1, extraBufferCapacity = 16)
-    val ikev2Flow =
-        MutableSharedFlow<IKEv2StatusUpdate>(replay = 1, extraBufferCapacity = 16)
+    val vpnStatusFlow =
+        MutableSharedFlow<VPNStatusUpdate>(replay = 1, extraBufferCapacity = 16)
 
     var closed: Boolean = false
         private set
@@ -95,22 +88,15 @@ open class FakeCoreClient : CoreClient {
 
     override fun subscribeClashMode(): Flow<ClashMode> = emptyFlow()
     override suspend fun setClashMode(mode: String) = Unit
-    override fun subscribeOpenConnectStatus(): Flow<OpenConnectStatusUpdate> = openConnectFlow
-    override suspend fun submitOpenConnectAuthResponse(submission: OpenConnectAuthResponseSubmission) = Unit
-
-    override suspend fun cancelOpenConnectAuthChallenge(endpointTag: String, challengeId: String) =
-        Unit
-
-    override fun subscribeOpenVPNStatus(): Flow<OpenVPNStatusUpdate> = openVPNFlow
-    override fun subscribeIKEv2Status(): Flow<IKEv2StatusUpdate> = ikev2Flow
-    override suspend fun submitOpenVPNChallengeResponse(submission: OpenVPNChallengeSubmission) {
-        lastOpenVPNSubmission = submission
-        submitOpenVPNThrowable?.let { throw it }
+    override fun subscribeVPNStatus(): Flow<VPNStatusUpdate> = vpnStatusFlow
+    override suspend fun submitVPNAuthResponse(submission: VPNAuthResponseSubmission) {
+        lastVPNSubmission = submission
+        submitVPNThrowable?.let { throw it }
     }
 
-    override suspend fun cancelOpenVPNChallenge(endpointTag: String, challengeId: String) {
-        lastOpenVPNCancel = endpointTag to challengeId
-        cancelOpenVPNThrowable?.let { throw it }
+    override suspend fun cancelVPNAuthChallenge(endpointTag: String, challengeId: String) {
+        lastVPNCancel = endpointTag to challengeId
+        cancelVPNThrowable?.let { throw it }
     }
 
     val tailscaleStatusFlow =
@@ -215,10 +201,10 @@ open class FakeCoreClient : CoreClient {
         for (response in tailscaleSSHResponses) send(response)
     }
 
-    var lastOpenVPNSubmission: OpenVPNChallengeSubmission? = null
-    var lastOpenVPNCancel: Pair<String, String>? = null
-    var submitOpenVPNThrowable: Throwable? = null
-    var cancelOpenVPNThrowable: Throwable? = null
+    var lastVPNSubmission: VPNAuthResponseSubmission? = null
+    var lastVPNCancel: Pair<String, String>? = null
+    var submitVPNThrowable: Throwable? = null
+    var cancelVPNThrowable: Throwable? = null
 
     override suspend fun getVersion(): GetVersionResponse {
         getVersionCalls += 1

@@ -23,6 +23,7 @@ import com.fr.husi.fmt.shadowtls.ShadowTLSBean
 import com.fr.husi.fmt.snell.SnellBean
 import com.fr.husi.fmt.socks.SOCKSBean
 import com.fr.husi.fmt.ssh.SSHBean
+import com.fr.husi.fmt.sstp.SSTPBean
 import com.fr.husi.fmt.tailscale.TailcatBean
 import com.fr.husi.fmt.tailscale.TailscaleBean
 import com.fr.husi.fmt.trojan.TrojanBean
@@ -269,6 +270,13 @@ class BeanConverters {
         fun ikev2Deserialize(bytes: ByteArray?): IKEv2Bean? {
             if (bytes?.isNotEmpty() != true) return null
             return deserialize(IKEv2Bean(), bytes)
+        }
+
+        @ColumnTypeConverter
+        @JvmStatic
+        fun sstpDeserialize(bytes: ByteArray?): SSTPBean? {
+            if (bytes?.isNotEmpty() != true) return null
+            return deserialize(SSTPBean(), bytes)
         }
 
         @ColumnTypeConverter

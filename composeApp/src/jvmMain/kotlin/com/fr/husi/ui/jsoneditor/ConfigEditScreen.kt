@@ -100,6 +100,7 @@ import com.fr.husi.compose.SimpleIconButton
 import com.fr.husi.compose.TextButton
 import com.fr.husi.compose.TooltipIconButton
 import com.fr.husi.compose.fadingEdge
+import com.fr.husi.compose.material3.HusiMenuDefaults
 import com.fr.husi.compose.material3.Icon
 import com.fr.husi.compose.material3.IconButton
 import com.fr.husi.compose.material3.Text
@@ -332,8 +333,9 @@ private fun BoxScope.ConfigSchemaCompletionBar(
             .align(Alignment.TopStart)
             .offset(x = xOffset, y = yOffset),
         shape = MenuDefaults.standaloneGroupShape,
-        color = MenuDefaults.groupStandardContainerColor,
-        shadowElevation = 4.dp,
+        color = HusiMenuDefaults.containerColor,
+        shadowElevation = HusiMenuDefaults.ShadowElevation,
+        border = HusiMenuDefaults.border,
     ) {
         AutoCompleteSuggestionList(
             suggestions = completions,

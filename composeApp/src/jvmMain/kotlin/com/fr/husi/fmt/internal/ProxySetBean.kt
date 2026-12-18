@@ -6,6 +6,7 @@ import com.fr.husi.io.BinaryInput
 import com.fr.husi.io.BinaryOutput
 import com.fr.husi.io.readList
 import com.fr.husi.io.writeList
+import kotlin.math.abs
 import kotlinx.serialization.Serializable as KxsSerializable
 
 @KxsSerializable
@@ -143,7 +144,7 @@ class ProxySetBean : InternalBean() {
 
     override fun displayName(): String {
         return name.ifEmpty {
-            val hash = kotlin.math.abs(hashCode())
+            val hash = abs(hashCode())
             when (management) {
                 MANAGEMENT_SELECTOR -> "Selector $hash"
                 MANAGEMENT_URLTEST -> "URLTest $hash"

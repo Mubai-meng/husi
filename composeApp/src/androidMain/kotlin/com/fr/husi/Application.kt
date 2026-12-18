@@ -31,7 +31,7 @@ import com.fr.husi.ktx.invariantDirectoryPathString
 import com.fr.husi.ktx.runOnDefaultDispatcher
 import com.fr.husi.ktx.runOnIoDispatcher
 import com.fr.husi.ktx.runOnMainDispatcher
-import com.fr.husi.libcore.Libcore
+import com.fr.husi.libcore.initCore as initLibcore
 import com.fr.husi.libcore.loadCA
 import com.fr.husi.repository.AndroidRepository
 import com.fr.husi.repository.SagerRepository
@@ -39,7 +39,6 @@ import com.fr.husi.tailscale.TaildropSendService
 import com.fr.husi.utils.CrashHandler
 import com.fr.husi.utils.PackageCache
 import com.fr.husi.utils.installBundledRuleSets
-import go.Seq
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.createDirectories
 import io.github.vinceglb.filekit.resolve
@@ -166,8 +165,7 @@ class Application : Application(),
     }
 
     private fun initCore(isDebug: Boolean) {
-        Seq.setContext(this)
-        Libcore.initCore(
+        initLibcore(
             PlatformFile(cacheDir).invariantDirectoryPathString(),
             PlatformFile(filesDir).invariantDirectoryPathString(),
             externalAssets.invariantDirectoryPathString(),

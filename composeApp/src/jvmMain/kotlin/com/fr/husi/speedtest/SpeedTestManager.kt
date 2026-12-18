@@ -399,7 +399,7 @@ object SpeedTestManager {
                 )
             }
             // 每条结果立即落库，中途取消也不丢已完成部分。
-            SpeedTestDatabase.dao.insert(outcome.entity)
+            val _ = SpeedTestDatabase.dao.insert(outcome.entity)
             // 同步刷新卡片展示缓存（测速结果在延迟前显示）。
             _groupResults.update { it + (outcome.entity.proxyId to outcome.entity) }
             if (outcome.failureKind == FAILURE_TIMEOUT) {
@@ -439,7 +439,7 @@ object SpeedTestManager {
         if (!owned || settings == null) return
 
         // 历史裁剪（按设置保留每节点最近 N 条）。
-        runCatching { SpeedTestDatabase.dao.prune(settings.historyKeep) }
+        val _ = runCatching { SpeedTestDatabase.dao.prune(settings.historyKeep) }
 
         // 连接减员提示（审查 P2-8）：这些节点"成功"了但实际并发不足,
         // 数值偏低; 逐节点提示会刷屏, 这里汇总成一条一次性提示。

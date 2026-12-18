@@ -1,12 +1,12 @@
 package com.fr.husi.ui.remote
 
-import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import com.fr.husi.compose.DropdownMenuSectionHeader
+import com.fr.husi.compose.material3.DropdownMenuGroup
+import com.fr.husi.compose.material3.SelectableDropdownMenuItem
 import com.fr.husi.compose.material3.Text
 import com.fr.husi.database.RemoteServer
 import com.fr.husi.resources.Res

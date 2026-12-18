@@ -246,7 +246,7 @@ object RawUpdater : GroupUpdater() {
                 }
 
                 else -> {
-                    errNotFound()
+                    errNotFound<Unit>()
                 }
             }
         } else if (element is JsonArray) {

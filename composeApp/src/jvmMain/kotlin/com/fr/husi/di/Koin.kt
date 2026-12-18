@@ -12,7 +12,6 @@ import com.fr.husi.core.remote.RemoteControlManager
 import com.fr.husi.database.SagerDatabase
 import com.fr.husi.group.OpenOnlineConfigApi
 import com.fr.husi.group.SIP008Api
-import com.fr.husi.ikev2.IKEv2StatusRepository
 import com.fr.husi.net.AppHttpClient
 import com.fr.husi.net.HttpFetcher
 import com.fr.husi.net.RawHttpApi
@@ -30,8 +29,7 @@ import com.fr.husi.tailscale.dashboardNoticeCounts
 import com.fr.husi.ui.ImportLinkInteractor
 import com.fr.husi.ui.dashboard.DashboardNoticeTracker
 import com.fr.husi.ui.dashboard.asNoticeCounts
-import com.fr.husi.ui.openconnect.OpenConnectAuthController
-import com.fr.husi.ui.openvpn.OpenVPNAuthController
+import com.fr.husi.ui.vpn.VpnAuthController
 import io.github.vinceglb.filekit.resolve
 import kotlinx.coroutines.flow.map
 import okhttp3.Call
@@ -86,14 +84,11 @@ private fun commonUiModule() = module {
     }
     single { AppUpdateAutoChecker() }
     singleOf(::ImportLinkInteractor)
-    single { OpenConnectAuthController(targets = get<RemoteControlManager>().runningTarget) }
-    single { OpenVPNAuthController(targets = get<RemoteControlManager>().runningTarget) }
-    single { IKEv2StatusRepository(targets = get<RemoteControlManager>().runningTarget) }
+    single { VpnAuthController(targets = get<RemoteControlManager>().runningTarget) }
     single {
         DashboardNoticeTracker(
             noticeCounts = listOf(
-                get<OpenConnectAuthController>().pendingChallengeKeys.map { it.asNoticeCounts() },
-                get<OpenVPNAuthController>().pendingChallengeKeys.map { it.asNoticeCounts() },
+                get<VpnAuthController>().pendingChallengeKeys.map { it.asNoticeCounts() },
                 get<TailscaleStatusRepository>().snapshot.map { it.endpoints.dashboardNoticeCounts() },
             ),
         )

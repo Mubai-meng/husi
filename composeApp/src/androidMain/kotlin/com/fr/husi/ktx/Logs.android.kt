@@ -1,7 +1,10 @@
 package com.fr.husi.ktx
 
 import android.util.Log
-import com.fr.husi.libcore.Libcore
+import com.fr.husi.libcore.logDebug
+import com.fr.husi.libcore.logError
+import com.fr.husi.libcore.logInfo
+import com.fr.husi.libcore.logWarning
 import com.fr.husi.proto.daemon.LogLevel
 import io.github.vinceglb.filekit.PlatformFile
 
@@ -50,10 +53,10 @@ actual object Logs {
 
     private fun logToCore(level: LogLevel, message: String) {
         when (level) {
-            LogLevel.DEBUG -> Libcore.logDebug(message)
-            LogLevel.INFO -> Libcore.logInfo(message)
-            LogLevel.WARN -> Libcore.logWarning(message)
-            else -> Libcore.logError(message)
+            LogLevel.DEBUG -> logDebug(message)
+            LogLevel.INFO -> logInfo(message)
+            LogLevel.WARN -> logWarning(message)
+            else -> logError(message)
         }
     }
 
